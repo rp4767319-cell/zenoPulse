@@ -2,1541 +2,344 @@
 <html lang="mr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>NEXUS GEMINI • Master AI Workspace</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexus Gemini</title>
   <style>
     :root {
-      --bg-950: #030712;
-      --bg-900: #070e22;
-      --bg-850: #0c1734;
-      --bg-800: #12224d;
-      --surface: rgba(12, 22, 52, 0.84);
-      --surface-elev: rgba(9, 17, 41, 0.96);
-      --border: rgba(96, 165, 250, 0.2);
-      --border-gold: rgba(250, 204, 21, 0.48);
-      --blue-400: #60a5fa;
-      --blue-500: #3b82f6;
-      --blue-600: #2563eb;
-      --gold-400: #facc15;
-      --gold-500: #eab308;
-      --text-1: #f8fafc;
-      --text-2: #94a3b8;
-      --text-3: #64748b;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --err: #ef4444;
-      --r-xl: 24px;
-      --r-lg: 18px;
-      --r-md: 13px;
-      --shadow: 0 14px 38px rgba(2, 6, 23, 0.65);
+      --bg: #050f24;
+      --panel: #0b1c3d;
+      --card: #102652;
+      --blue: #2563eb;
+      --gold: #facc15;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --line: rgba(255,255,255,0.12);
     }
-
-    body.light-mode {
-      --bg-950: #eef4ff;
-      --bg-900: #e2ecff;
-      --bg-850: #d5e3ff;
-      --bg-800: #c3d7ff;
-      --surface: rgba(255, 255, 255, 0.9);
-      --surface-elev: rgba(255, 255, 255, 0.98);
-      --border: rgba(37, 99, 235, 0.22);
-      --border-gold: rgba(202, 138, 4, 0.5);
-      --text-1: #0f172a;
-      --text-2: #334155;
-      --text-3: #64748b;
-      --shadow: 0 12px 30px rgba(37, 99, 235, 0.12);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
-    }
-
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
-      background:
-        radial-gradient(circle at 10% 5%, rgba(59, 130, 246, 0.28), transparent 36%),
-        radial-gradient(circle at 90% 10%, rgba(250, 204, 21, 0.15), transparent 34%),
-        radial-gradient(circle at 50% 100%, rgba(37, 99, 235, 0.22), transparent 48%),
-        var(--bg-950);
-      color: var(--text-1);
-      min-height: 100dvh;
-      display: flex;
-      justify-content: center;
-      overflow-x: hidden;
-    }
-
-    .shell {
-      width: 100%;
-      max-width: 560px;
-      min-height: 100dvh;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
-      position: relative;
-      background: linear-gradient(180deg, rgba(7, 14, 34, 0.72) 0%, rgba(3, 7, 18, 0.96) 100%);
-      border-left: 1px solid rgba(255, 255, 255, 0.04);
-      border-right: 1px solid rgba(255, 255, 255, 0.04);
     }
-
-    body.light-mode .shell {
-      background: linear-gradient(180deg, rgba(238, 244, 255, 0.88) 0%, rgba(226, 236, 255, 0.97) 100%);
-    }
-
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
+      background: #07142e;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 11px 14px;
-      background: var(--surface-elev);
-      backdrop-filter: blur(18px);
-      border-bottom: 1px solid var(--border);
+      align-items: center;
     }
-
-    .brand {
+    .brand-row {
+      background: var(--panel);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
       display: flex;
       align-items: center;
       gap: 10px;
-      min-width: 0;
     }
-
-    .gem-avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, var(--blue-600), #1e3a8a 60%, var(--gold-400) 190%);
-      border: 1px solid var(--border-gold);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 16px;
-      color: #fff;
-      box-shadow: 0 0 22px rgba(59, 130, 246, 0.35);
-      flex-shrink: 0;
+    .avatar-g {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--blue); display: grid; place-items: center; font-weight: 700;
     }
-
-    .brand-name {
-      font-size: 15px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      white-space: nowrap;
+    .pill {
+      background: #17356e; color: #dbeafe; font-size: 0.7rem;
+      padding: 2px 7px; border-radius: 999px; font-weight: 700;
     }
-
-    .badge-pro {
-      font-size: 9.5px;
-      font-weight: 900;
-      color: #071024;
-      background: linear-gradient(90deg, var(--gold-400), #fde047);
-      padding: 2px 6px;
-      border-radius: 999px;
-      letter-spacing: 0.4px;
+    .lang-btn {
+      margin-left: auto; background: #132d5e; color: var(--gold);
+      border: 1px solid rgba(250,204,21,0.35); border-radius: 8px;
+      padding: 5px 8px; font-size: 0.75rem; font-weight: 700;
     }
-
-    .brand-sub {
-      font-size: 11px;
-      color: var(--text-2);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .pill-btn {
-      background: var(--bg-850);
-      color: var(--gold-400);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 10px;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .icon-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
-      background: var(--bg-850);
-      border: 1px solid var(--border);
-      color: var(--text-1);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      font-size: 15px;
-    }
-
-    .icon-btn:hover, .pill-btn:hover {
-      border-color: var(--gold-400);
-    }
-
-    .content {
-      flex: 1;
-      padding: 14px 14px 180px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .panel {
-      display: none;
-      flex-direction: column;
-      gap: 14px;
-      animation: popIn 0.2s ease;
-    }
-
-    .panel.active {
-      display: flex;
-    }
-
-    @keyframes popIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .gemini-hero {
-      background: linear-gradient(135deg, rgba(18, 34, 77, 0.94), rgba(8, 16, 40, 0.97));
-      border: 1px solid var(--border);
-      border-radius: var(--r-xl);
-      padding: 16px;
-      box-shadow: var(--shadow);
-      position: relative;
-      overflow: hidden;
-    }
-
-    body.light-mode .gemini-hero {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(219, 234, 254, 0.92));
-    }
-
-    .gemini-hero::after {
-      content: "";
-      position: absolute;
-      right: -28px;
-      top: -28px;
-      width: 115px;
-      height: 115px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(250, 204, 21, 0.22), transparent 72%);
-      pointer-events: none;
-    }
-
-    .hero-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .live-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      color: #86efac;
-      background: rgba(34, 197, 94, 0.14);
-      border: 1px solid rgba(34, 197, 94, 0.35);
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-
-    .live-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--ok);
-      box-shadow: 0 0 8px var(--ok);
-    }
-
-    .hero-h1 {
-      font-size: 18px;
-      font-weight: 800;
-      line-height: 1.3;
-      margin-bottom: 5px;
-    }
-
-    .hero-h1 span {
-      color: var(--gold-400);
-    }
-
-    .hero-p {
-      font-size: 12.5px;
-      color: var(--text-2);
-      line-height: 1.45;
-    }
-
-    .chips {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      scrollbar-width: none;
-    }
-    .chips::-webkit-scrollbar { display: none; }
-
-    .chip {
-      flex-shrink: 0;
-      background: var(--bg-850);
-      border: 1px solid var(--border);
-      color: var(--text-1);
-      padding: 8px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .chip:hover {
-      border-color: var(--gold-400);
-    }
-
-    .stream {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .msg {
-      display: flex;
-      flex-direction: column;
-      max-width: 89%;
-      gap: 4px;
-    }
-
-    .msg.user { align-self: flex-end; }
-    .msg.ai { align-self: flex-start; }
-
+    .view { display: none; flex: 1; overflow-y: auto; padding: 14px; }
+    .view.active { display: flex; flex-direction: column; gap: 12px; }
     .bubble {
-      padding: 12px 14px;
-      border-radius: 18px;
-      font-size: 13.5px;
-      line-height: 1.52;
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 14px; padding: 12px 14px; max-width: 88%; line-height: 1.45;
       white-space: pre-wrap;
-      word-break: break-word;
     }
-
-    .msg.user .bubble {
-      background: linear-gradient(135deg, var(--blue-500), var(--blue-600));
-      color: #fff;
-      border-bottom-right-radius: 5px;
-      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.3);
+    .bubble.user { background: var(--blue); align-self: flex-end; border: none; }
+    .meta {
+      display: flex; align-items: center; gap: 10px; margin-top: 8px;
+      font-size: 0.75rem; color: var(--muted);
     }
-
-    .msg.ai .bubble {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text-1);
-      border-bottom-left-radius: 5px;
+    .mini-btn {
+      background: #1b3b78; color: #fff; border: none; border-radius: 6px;
+      padding: 4px 8px; font-size: 0.72rem; cursor: pointer;
     }
-
-    .msg-foot {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 10.5px;
-      color: var(--text-3);
-      padding: 0 4px;
-    }
-
-    .mini-act {
-      background: transparent;
-      border: 1px solid rgba(250, 204, 21, 0.35);
-      color: var(--gold-400);
-      border-radius: 999px;
-      padding: 2px 8px;
-      font-size: 10.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--r-lg);
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      box-shadow: var(--shadow);
-    }
-
-    .card-hd {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--gold-400);
-    }
-
-    .card-note {
-      font-size: 12px;
-      color: var(--text-2);
-      line-height: 1.48;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .field label {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--text-2);
-    }
-
-    .input, .select, .textarea {
-      width: 100%;
-      background: var(--bg-950);
-      color: var(--text-1);
-      border: 1px solid var(--border);
-      border-radius: var(--r-md);
-      padding: 11px 12px;
-      font-size: 13px;
-      outline: none;
-    }
-
-    .input:focus, .select:focus, .textarea:focus {
-      border-color: var(--gold-400);
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .btn {
-      border: none;
-      border-radius: var(--r-md);
-      padding: 11px 13px;
-      font-size: 12.5px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .btn-blue {
-      background: linear-gradient(135deg, var(--blue-500), var(--blue-600));
-      color: #fff;
-    }
-
-    .btn-gold {
-      background: linear-gradient(135deg, var(--gold-400), var(--gold-500));
-      color: #071024;
-    }
-
-    .btn-ghost {
-      background: var(--bg-850);
-      color: var(--text-1);
-      border: 1px solid var(--border);
-    }
-
-    .btn-red {
-      background: rgba(239, 68, 68, 0.14);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.35);
-    }
-
-    .sw-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 8px 0;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
-    }
-
-    .sw-row:last-child { border-bottom: none; }
-    .sw-title { font-size: 13px; font-weight: 700; }
-    .sw-sub { font-size: 11px; color: var(--text-2); margin-top: 2px; }
-
-    .switch {
-      position: relative;
-      width: 44px;
-      height: 24px;
-      flex-shrink: 0;
-    }
-
-    .switch input { opacity: 0; width: 0; height: 0; }
-
-    .slider {
-      position: absolute;
-      inset: 0;
-      background: var(--bg-800);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .slider::before {
-      content: "";
-      position: absolute;
-      width: 18px;
-      height: 18px;
-      left: 2px;
-      top: 2px;
-      background: #fff;
-      border-radius: 50%;
-      transition: 0.2s;
-    }
-
-    .switch input:checked + .slider {
-      background: var(--blue-600);
-      border-color: var(--gold-400);
-    }
-
-    .switch input:checked + .slider::before {
-      transform: translateX(20px);
-      background: var(--gold-400);
-    }
-
-    .seg-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 5px;
-      background: var(--bg-950);
-      padding: 4px;
-      border-radius: var(--r-md);
-      border: 1px solid var(--border);
-    }
-
-    .seg-btn {
-      padding: 8px 6px;
-      border: none;
-      border-radius: 9px;
-      background: transparent;
-      color: var(--text-2);
-      font-size: 11.5px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .seg-btn.active {
-      background: var(--blue-600);
-      color: #fff;
-    }
-
-    .list-item {
-      background: var(--bg-950);
-      border: 1px solid var(--border);
-      border-radius: var(--r-md);
-      padding: 10px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      font-size: 12.5px;
-      line-height: 1.42;
-    }
-
-    .del-x {
-      background: transparent;
-      border: none;
-      color: #f87171;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
     .composer {
-      position: fixed;
-      bottom: 64px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 560px;
-      padding: 8px 12px 10px;
-      background: linear-gradient(180deg, rgba(3, 7, 18, 0) 0%, var(--bg-950) 28%);
-      z-index: 25;
+      background: #07142e; border-top: 1px solid var(--line);
+      padding: 10px 12px; display: flex; gap: 8px; align-items: center;
     }
-
-    .composer-inner {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--surface-elev);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 6px 8px 6px 14px;
-      box-shadow: var(--shadow);
+    .composer input {
+      flex: 1; background: var(--card); color: var(--text);
+      border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
     }
-
-    .composer-inner input {
-      flex: 1;
-      background: transparent;
-      border: none;
-      color: var(--text-1);
-      font-size: 13.5px;
-      outline: none;
-      min-width: 0;
+    .mic-btn {
+      width: 40px; height: 40px; border-radius: 50%; border: none;
+      background: var(--gold); color: #050f24; font-weight: 700; cursor: pointer;
     }
-
-    .mic-circle {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      border: 1px solid var(--border-gold);
-      background: linear-gradient(135deg, var(--gold-400), var(--gold-500));
-      color: #071024;
-      font-size: 17px;
-      font-weight: 900;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      flex-shrink: 0;
+    .send-btn {
+      width: 40px; height: 40px; border-radius: 50%; border: none;
+      background: var(--blue); color: #fff; font-weight: 700; cursor: pointer;
     }
-
-    .mic-circle.active {
-      background: var(--err);
-      color: #fff;
-      border-color: #fecaca;
-      animation: pulseRing 1.1s infinite;
+    .card {
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
     }
-
-    @keyframes pulseRing {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.65); }
-      50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+    .card input {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--line); border-radius: 8px; padding: 10px;
     }
-
-    .send-circle {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      border: none;
-      background: var(--blue-600);
-      color: #fff;
-      font-size: 15px;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      flex-shrink: 0;
+    .btn-primary {
+      background: var(--gold); color: #050f24; border: none; border-radius: 8px;
+      padding: 10px 14px; font-weight: 700; cursor: pointer;
     }
-
-    .dock {
-      position: fixed;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 560px;
-      height: 62px;
-      background: var(--surface-elev);
-      backdrop-filter: blur(18px);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      z-index: 35;
+    .bottom-nav {
+      background: #07142e; border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 0;
     }
-
-    .dock-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-2);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      font-size: 10px;
-      font-weight: 700;
-      cursor: pointer;
+    .nav-btn {
+      background: none; border: none; color: var(--muted);
+      font-size: 0.75rem; padding: 4px; cursor: pointer;
     }
-
-    .dock-btn .i { font-size: 16px; }
-    .dock-btn.active { color: var(--gold-400); }
-
-    .toast {
-      position: fixed;
-      top: 66px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-10px);
-      background: var(--bg-800);
-      color: #fff;
-      border: 1px solid var(--gold-400);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      opacity: 0;
-      pointer-events: none;
-      transition: 0.2s;
-      z-index: 70;
-      white-space: nowrap;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    .hidden { display: none !important; }
+    .nav-btn.active { color: var(--gold); font-weight: 700; }
+    .status-note { font-size: 0.8rem; color: var(--gold); }
   </style>
 </head>
 <body>
-  <div class="shell">
-    <header class="topbar">
-      <div class="brand">
-        <div class="gem-avatar" id="topAvatar">N</div>
-        <div>
-          <div class="brand-name">
-            <span id="topTitle">NEXUS GEMINI</span>
-            <span class="badge-pro">ALL-IN-ONE</span>
-          </div>
-          <div class="brand-sub" id="topSub">Guest • Voice + Chat + Tools</div>
-        </div>
-      </div>
-      <div class="top-actions">
-        <button class="pill-btn" id="langBtn">MR/HI/EN</button>
-        <button class="icon-btn" id="themeBtn" title="Theme">🌓</button>
-        <button class="icon-btn" id="newChatBtn" title="New Chat">✨</button>
-      </div>
-    </header>
-
-    <div class="toast" id="toast"></div>
-
-    <main class="content">
-      <section class="panel active" id="panel-chat">
-        <div class="gemini-hero">
-          <div class="hero-bar">
-            <div class="live-pill"><span class="live-dot"></span><span id="heroStatus">Gemini-Style Ready</span></div>
-            <span style="font-size:11px;font-weight:800;color:var(--gold-400);" id="heroLang">मराठी</span>
-          </div>
-          <div class="hero-h1">Bolun, Type Karun & <span>Smart Kaam</span> Kara</div>
-          <div class="hero-p">
-            Voice input, bolun uttar (TTS), notes, timers, saved replies, profile, login/forgot/Gmail, ani all settings—ekach file madhe.
-          </div>
-        </div>
-
-        <div class="chips" id="quickChips"></div>
-        <div class="stream" id="chatStream"></div>
-      </section>
-
-      <section class="panel" id="panel-voice">
-        <div class="card">
-          <div class="card-hd">
-            <span>🎙️ Voice Assistant Console</span>
-            <span id="voiceStatusTag" style="font-size:11px;color:#86efac;">Idle</span>
-          </div>
-          <div class="card-note">
-            Mic dabun Marathi, Hindi, kiva English madhe bola. Bollela text auto-send houn voice madhe uttar milel.
-          </div>
-          <div class="grid-2">
-            <button class="btn btn-gold" id="voiceStartBtn">🎙️ Speak Now</button>
-            <button class="btn btn-ghost" id="voiceStopBtn">🔇 Stop Voice</button>
-          </div>
-          <div class="field">
-            <label>Live Voice Transcript</label>
-            <input class="input" id="voiceBox" readonly placeholder="Bollela मजकूर ithe disel..." />
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-hd">🔒 Mobile Lock Screen Voice Setup</div>
-          <div class="card-note">
-            Browser lock screen var background madhe 24/7 mic chalu thevu shakat nahi. Phone <strong>lock</strong> asel tevha voice ne AI on karnyasathi:
-          </div>
-          <div class="card-note">
-            • <strong>Google / Gemini App</strong> → Profile → Settings → <strong>Hey Google & Voice Match</strong> ON kara.<br/>
-            • Tyach settings madhe <strong>Lock screen responses</strong> ON kara.<br/>
-            • <strong>Assistant Routines</strong> madhe <em>"Open Nexus AI"</em> shortcut banva (kiva Power button → Assistant set kara).
-          </div>
-          <button class="btn btn-blue" id="voiceLockGuideBtn">⚡ Run Lock Voice Check</button>
-        </div>
-
-        <div class="card">
-          <div class="card-hd">📌 Quick Notes & Reminders</div>
-          <div class="field">
-            <label>New Note</label>
-            <input class="input" id="noteField" placeholder="Udaharancha: Revision 7 PM..." />
-          </div>
-          <button class="btn btn-gold" id="addNoteBtn">➕ Save Note</button>
-          <div id="notesContainer" style="display:flex;flex-direction:column;gap:8px;"></div>
-        </div>
-      </section>
-
-      <section class="panel" id="panel-saved">
-        <div class="card">
-          <div class="card-hd">⭐ Saved AI Responses</div>
-          <div class="card-note">
-            Chat madhil kontahi AI uttara khali <strong>★ Save</strong> dabalyavar ithe safe rahte.
-          </div>
-          <div id="savedContainer" style="display:flex;flex-direction:column;gap:8px;"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-hd">💾 Backup, Export & Restore</div>
-          <div class="card-note">
-            Tumcha sagla data (profile, notes, saved replies, settings) JSON backup madhe export/import karu shakta.
-          </div>
-          <div class="grid-2">
-            <button class="btn btn-blue" id="exportJsonBtn">⬇️ Export Backup</button>
-            <button class="btn btn-ghost" id="copySummaryBtn">📋 Copy Summary</button>
-          </div>
-          <div class="field">
-            <label>Paste Backup JSON to Restore</label>
-            <textarea class="textarea" rows="3" id="restoreBox" placeholder='{"lang":"mr-IN",...}'></textarea>
-          </div>
-          <button class="btn btn-gold" id="restoreJsonBtn">⬆️ Restore Data</button>
-        </div>
-      </section>
-
-      <section class="panel" id="panel-account">
-        <div class="card">
-          <div class="card-hd">
-            <span>🔐 Account Access</span>
-            <span id="authStateTag" style="font-size:11px;color:var(--gold-400);">Guest</span>
-          </div>
-
-          <div class="seg-3">
-            <button class="seg-btn active" data-mode="login">Login</button>
-            <button class="seg-btn" data-mode="signup">Create ID</button>
-            <button class="seg-btn" data-mode="forgot">Forgot Pass</button>
-          </div>
-
-          <div id="mode-login" style="display:flex;flex-direction:column;gap:9px;">
-            <div class="field">
-              <label>Gmail / Email</label>
-              <input class="input" type="email" id="inEmail" placeholder="name@gmail.com" />
-            </div>
-            <div class="field">
-              <label>Password</label>
-              <input class="input" type="password" id="inPass" placeholder="••••••••" />
-            </div>
-            <button class="btn btn-blue" id="btnLogin">🔑 Login</button>
-            <button class="btn btn-gold" id="btnGmail">G Continue with Gmail</button>
-          </div>
-
-          <div id="mode-signup" class="hidden" style="display:flex;flex-direction:column;gap:9px;">
-            <div class="field">
-              <label>Full Name</label>
-              <input class="input" type="text" id="upName" placeholder="Tumche nav" />
-            </div>
-            <div class="field">
-              <label>Gmail / Email</label>
-              <input class="input" type="email" id="upEmail" placeholder="name@gmail.com" />
-            </div>
-            <div class="field">
-              <label>Password</label>
-              <input class="input" type="password" id="upPass" placeholder="Create password" />
-            </div>
-            <button class="btn btn-gold" id="btnSignup">✨ Create Account</button>
-          </div>
-
-          <div id="mode-forgot" class="hidden" style="display:flex;flex-direction:column;gap:9px;">
-            <div class="card-note">
-              Password visarla asal tar Gmail/Email taka. Recovery link / reset code tayar hoil.
-            </div>
-            <div class="field">
-              <label>Registered Gmail / Email</label>
-              <input class="input" type="email" id="fgEmail" placeholder="registered@gmail.com" />
-            </div>
-            <button class="btn btn-blue" id="btnForgot">📩 Send Reset Link</button>
-            <div id="fgOutput" class="card-note" style="color:var(--gold-400);font-weight:700;"></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-hd">🪪 Profile & Persona</div>
-          <div class="field">
-            <label>Display Name</label>
-            <input class="input" id="pfName" placeholder="Your Name" />
-          </div>
-          <div class="field">
-            <label>Gmail / Email</label>
-            <input class="input" id="pfEmail" placeholder="you@gmail.com" />
-          </div>
-          <div class="field">
-            <label>Role / Goal</label>
-            <input class="input" id="pfRole" placeholder="Student, Exam Prep, Creator, Daily Assistant" />
-          </div>
-          <div class="grid-2">
-            <button class="btn btn-gold" id="btnSaveProfile">💾 Save Profile</button>
-            <button class="btn btn-red" id="btnLogout">🚪 Logout</button>
-          </div>
-        </div>
-      </section>
-
-      <section class="panel" id="panel-settings">
-        <div class="card">
-          <div class="card-hd">⚙️ Voice, Language & Layout Settings</div>
-
-          <div class="field">
-            <label>Primary Language</label>
-            <select class="select" id="cfgLang">
-              <option value="mr-IN">मराठी (mr-IN)</option>
-              <option value="hi-IN">हिन्दी (hi-IN)</option>
-              <option value="en-IN">English (en-IN)</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label>Assistant Tone / Style</label>
-            <select class="select" id="cfgTone">
-              <option value="helpful">Smart & Concise (Gemini Style)</option>
-              <option value="study">Study & Exam Mentor</option>
-              <option value="quick">Ultra-Short Voice Reply</option>
-            </select>
-          </div>
-
-          <div class="sw-row">
-            <div>
-              <div class="sw-title">Auto Voice Reply (TTS)</div>
-              <div class="sw-sub">AI cha pratyek uttar bolun aikvel</div>
-            </div>
-            <label class="switch">
-              <input type="checkbox" id="cfgAutoSpeak" checked />
-              <span class="slider"></span>
-            </label>
-          </div>
-
-          <div class="sw-row">
-            <div>
-              <div class="sw-title">Auto-Send Voice Transcript</div>
-              <div class="sw-sub">Bolne thambalyavar message laglach pathavel</div>
-            </div>
-            <label class="switch">
-              <input type="checkbox" id="cfgAutoSend" checked />
-              <span class="slider"></span>
-            </label>
-          </div>
-
-          <div class="sw-row">
-            <div>
-              <div class="sw-title">Smart Commands (note / timer / search)</div>
-              <div class="sw-sub">Voice/chat madhun notes, timers, search chalvatil</div>
-            </div>
-            <label class="switch">
-              <input type="checkbox" id="cfgSmartCmd" checked />
-              <span class="slider"></span>
-            </label>
-          </div>
-
-          <div class="sw-row">
-            <div>
-              <div class="sw-title">Light Theme Mode</div>
-              <div class="sw-sub">Dark navy glass ऐवजी light mode</div>
-            </div>
-            <label class="switch">
-              <input type="checkbox" id="cfgLightTheme" />
-              <span class="slider"></span>
-            </label>
-          </div>
-
-          <div class="field">
-            <label>Voice Speed (<span id="rateValLabel">1.0x</span>)</label>
-            <input type="range" min="0.7" max="1.4" step="0.05" value="1" id="cfgRate" style="width:100%;accent-color:var(--gold-400);" />
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-hd">🔑 Live Gemini API Key (Optional)</div>
-          <div class="card-note">
-            API key nsel tari built-in smart engine chalto. Live Gemini model sathi key ithe save kara (fkt tumchya browser madhe rahte).
-          </div>
-          <div class="field">
-            <label>Gemini API Key</label>
-            <input class="input" type="password" id="cfgApiKey" placeholder="AIzaSy..." />
-          </div>
-          <button class="btn btn-blue" id="btnSaveKey">💾 Save API Key</button>
-        </div>
-
-        <div class="card">
-          <div class="card-hd">🧹 Reset Controls</div>
-          <div class="grid-2">
-            <button class="btn btn-ghost" id="btnClearMsgs">🗑️ Clear Chat</button>
-            <button class="btn btn-red" id="btnResetAll">♻️ Factory Reset</button>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <div class="composer" id="composerBar">
-      <div class="composer-inner">
-        <input type="text" id="msgInput" placeholder="Vichara kiva mic dabun bola..." autocomplete="off" />
-        <button class="mic-circle" id="barMicBtn" title="Voice">🎙️</button>
-        <button class="send-circle" id="barSendBtn" title="Send">➤</button>
-      </div>
-    </div>
-
-    <nav class="dock">
-      <button class="dock-btn active" data-panel="chat"><span class="i">💬</span><span>Chat</span></button>
-      <button class="dock-btn" data-panel="voice"><span class="i">🎙️</span><span>Voice</span></button>
-      <button class="dock-btn" data-panel="saved"><span class="i">⭐</span><span>Saved</span></button>
-      <button class="dock-btn" data-panel="account"><span class="i">👤</span><span>Profile</span></button>
-      <button class="dock-btn" data-panel="settings"><span class="i">⚙️</span><span>Settings</span></button>
-    </nav>
+  <div class="topbar">
+    <strong>Nexus</strong>
+    <span id="apiBadge" class="status-note">No API Key</span>
   </div>
 
+  <div class="brand-row">
+    <div class="avatar-g">G</div>
+    <div>
+      <div style="font-weight:700;font-size:0.9rem;">NEXUS GEMINI <span class="pill">ALL-IN-ONE</span></div>
+      <div style="font-size:0.75rem;color:var(--muted);">Guest • Voice + Chat + Tools</div>
+    </div>
+    <button class="lang-btn" id="langBtn" onclick="cycleLang()">MR/HI/EN</button>
+  </div>
+
+  <section id="view-chat" class="view active">
+    <div class="bubble">Namaskar! Mi Nexus Gemini ahe. Type karun kiva mic dabun prashna vichara.
+Commands: 'note ...', 'timer 5', 'search ...'.</div>
+  </section>
+
+  <section id="view-voice" class="view">
+    <div class="card">
+      <strong>Voice Assistant</strong>
+      <p style="margin:0;color:var(--muted);font-size:0.85rem;">Mic button dabun bola kinva khali text takun Bol var tap kara.</p>
+      <button class="btn-primary" onclick="startVoice()">Start Mic</button>
+    </div>
+  </section>
+
+  <section id="view-saved" class="view">
+    <div id="savedList" class="card">Ajun kahi save kelele nahiye.</div>
+  </section>
+
+  <section id="view-profile" class="view">
+    <div class="card">
+      <strong>Profile</strong>
+      <div style="font-size:0.85rem;color:var(--muted);">Mode: Guest User • Language: <span id="profileLang">MR</span></div>
+    </div>
+  </section>
+
+  <section id="view-settings" class="view">
+    <div class="card">
+      <strong>Gemini API Settings</strong>
+      <input id="apiKeyField" type="password" placeholder="Tumchi Gemini API Key ithe paste kara" />
+      <button class="btn-primary" onclick="saveApiKey()">Save API Key</button>
+      <div id="settingsMsg" class="status-note"></div>
+    </div>
+  </section>
+
+  <form class="composer" onsubmit="handleSend(event)">
+    <input id="msgInput" type="text" placeholder="Vichara kiva mic dabun bola..." autocomplete="off" />
+    <button type="button" class="mic-btn" onclick="startVoice()">Mic</button>
+    <button type="submit" class="send-btn">&gt;</button>
+  </form>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="chat" onclick="switchTab('chat')">Chat</button>
+    <button class="nav-btn" data-tab="voice" onclick="switchTab('voice')">Voice</button>
+    <button class="nav-btn" data-tab="saved" onclick="switchTab('saved')">Saved</button>
+    <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')">Profile</button>
+    <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">Settings</button>
+  </nav>
+
   <script>
-    const STORE_KEY = "NEXUS_GEMINI_MASTER_V2";
+    const KEY_NAME = "nexus_gemini_api_key";
+    const langs = ["MR", "HI", "EN"];
+    let langIdx = 0;
+    const chatHistory = [];
+    const savedItems = [];
 
-    const INIT_STATE = {
-      lang: "mr-IN",
-      tone: "helpful",
-      autoSpeak: true,
-      autoSend: true,
-      smartCmd: true,
-      lightTheme: false,
-      rate: 1.0,
-      apiKey: "",
-      user: {
-        name: "Guest User",
-        email: "",
-        role: "Student & Creator",
-        provider: "guest",
-        loggedIn: false
-      },
-      notes: [
-        { id: 1, text: "Daily study & voice assistant active." }
-      ],
-      saved: [],
-      messages: [
-        {
-          role: "ai",
-          text: "Namaskar! Mi Nexus Gemini ahe. Type karun kiva mic dabun bolun prashna vichara. Commands: 'note ...', 'timer 5', 'search ...'.",
-          time: getTimeNow()
-        }
-      ]
-    };
-
-    let app = loadApp();
-    let listeningNow = false;
-
-    function getTimeNow() {
-      return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    function getApiKey() {
+      return (localStorage.getItem(KEY_NAME) || "").trim();
     }
 
-    function loadApp() {
-      try {
-        const raw = localStorage.getItem(STORE_KEY);
-        if (!raw) return structuredClone(INIT_STATE);
-        const parsed = JSON.parse(raw);
-        return {
-          ...structuredClone(INIT_STATE),
-          ...parsed,
-          user: { ...structuredClone(INIT_STATE.user), ...(parsed.user || {}) }
-        };
-      } catch {
-        return structuredClone(INIT_STATE);
+    function refreshApiStatus() {
+      const hasKey = Boolean(getApiKey());
+      document.getElementById("apiBadge").textContent = hasKey ? "Gemini Live" : "No API Key";
+      document.getElementById("settingsMsg").textContent = hasKey
+        ? "API Key saved aahe. Aata live Gemini uttar yeil."
+        : "API Key save keleli nahiye.";
+    }
+
+    function saveApiKey() {
+      const val = document.getElementById("apiKeyField").value.trim();
+      if (!val) return;
+      localStorage.setItem(KEY_NAME, val);
+      refreshApiStatus();
+    }
+
+    function cycleLang() {
+      langIdx = (langIdx + 1) % langs.length;
+      const cur = langs[langIdx];
+      document.getElementById("langBtn").textContent = cur;
+      document.getElementById("profileLang").textContent = cur;
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-" + tab).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      if (tab === "settings") {
+        document.getElementById("apiKeyField").value = getApiKey();
+        refreshApiStatus();
       }
-    }
-
-    function persist() {
-      localStorage.setItem(STORE_KEY, JSON.stringify(app));
-      renderAll();
-    }
-
-    function toast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      clearTimeout(window.__tTimer);
-      window.__tTimer = setTimeout(() => el.classList.remove("show"), 2300);
-    }
-
-    function speak(text) {
-      if (!app.autoSpeak || !("speechSynthesis" in window)) return;
-      try {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = app.lang;
-        u.rate = Number(app.rate) || 1.0;
-        window.speechSynthesis.speak(u);
-      } catch {}
-    }
-
-    function stopSpeak() {
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-        toast("Voice stopped");
-      }
-    }
-
-    function setupRecognizer() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) return null;
-      const r = new SR();
-      r.continuous = false;
-      r.interimResults = true;
-      r.lang = app.lang;
-
-      r.onstart = () => {
-        listeningNow = true;
-        document.getElementById("barMicBtn").classList.add("active");
-        document.getElementById("voiceStartBtn").classList.add("active");
-        document.getElementById("voiceStartBtn").textContent = "⏹️ Stop";
-        document.getElementById("voiceStatusTag").textContent = "Listening...";
-        toast("Bolayala suruvat kara...");
-      };
-
-      r.onresult = (e) => {
-        let out = "";
-        for (let i = e.resultIndex; i < e.results.length; i++) {
-          out += e.results[i][0].transcript;
-        }
-        document.getElementById("msgInput").value = out;
-        document.getElementById("voiceBox").value = out;
-      };
-
-      r.onerror = () => {
-        toast("Mic permission / voice check kara");
-      };
-
-      r.onend = () => {
-        listeningNow = false;
-        document.getElementById("barMicBtn").classList.remove("active");
-        document.getElementById("voiceStartBtn").classList.remove("active");
-        document.getElementById("voiceStartBtn").textContent = "🎙️ Speak Now";
-        document.getElementById("voiceStatusTag").textContent = "Idle";
-        const typed = document.getElementById("msgInput").value.trim();
-        if (typed && app.autoSend) {
-          sendPrompt(typed);
-        }
-      };
-
-      return r;
-    }
-
-    function toggleMic() {
-      const r = setupRecognizer();
-      if (!r) return toast("Ya browser madhe voice input nahi; type kara.");
-      if (listeningNow) r.stop();
-      else {
-        r.lang = app.lang;
-        r.start();
-      }
-    }
-
-    async function replyFor(prompt) {
-      const q = prompt.trim();
-      const ql = q.toLowerCase();
-
-      if (app.smartCmd) {
-        if (ql.startsWith("note ") || ql.startsWith("नोट ")) {
-          const body = q.replace(/^(note|नोट)\s+/i, "").trim();
-          if (body) {
-            app.notes.unshift({ id: Date.now(), text: body });
-            persist();
-            return `Note save zali: "${body}"`;
-          }
-        }
-
-        const tMatch = ql.match(/timer\s+(\d+)/);
-        if (tMatch) {
-          const sec = parseInt(tMatch[1], 10);
-          setTimeout(() => {
-            const doneMsg = `Timer purna zala (${sec}s)!`;
-            addMsg("ai", doneMsg);
-            speak(doneMsg);
-            toast("⏰ " + doneMsg);
-          }, sec * 1000);
-          return `${sec} seconds cha timer set kela ahe.`;
-        }
-
-        if (ql.startsWith("search ") || ql.startsWith("सर्च ")) {
-          const term = q.replace(/^(search|सर्च)\s+/i, "").trim();
-          window.open(`https://www.google.com/search?q=${encodeURIComponent(term)}`, "_blank");
-          return `"${term}" sathi Google search open kela ahe.`;
-        }
-      }
-
-      if (app.apiKey && app.apiKey.startsWith("AIza")) {
-        try {
-          const res = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(app.apiKey)}`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                contents: [{
-                  parts: [{
-                    text: `Tone: ${app.tone}. Language: ${app.lang}. Give a clear, direct answer to: ${q}`
-                  }]
-                }]
-              })
-            }
-          );
-          const data = await res.json();
-          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (txt) return txt.trim();
-        } catch {}
-      }
-
-      if (ql.includes("time") || ql.includes("वेळ")) {
-        return `Sadhya chi vel ${new Date().toLocaleTimeString()} ahe.`;
-      }
-      if (ql.includes("date") || ql.includes("तारीख")) {
-        return `Aajchi tarikh ${new Date().toLocaleDateString()} ahe.`;
-      }
-      if (ql.includes("lock")) {
-        return "Lock screen var voice sathi Google/Gemini madhe 'Hey Google' + 'Lock screen responses' ON theva ani Assistant Routine madhe ya app chi link joda.";
-      }
-
-      if (app.tone === "quick") return `${q} — done. Ready for next command.`;
-      if (app.tone === "study") return `Study Focus (${q}): 1) Key concept samjun ghya. 2) Short points liha. 3) 5 min revision kara.`;
-
-      if (app.lang.startsWith("hi")) {
-        return `"${q}" par madad tayar hai. Aap note ("note ..."), timer ("timer 10"), ya koi bhi sawaal pooch sakte hain.`;
-      }
-      if (app.lang.startsWith("en")) {
-        return `Got it: "${q}". Try "note ...", "timer 10", or ask any question.`;
-      }
-      return `"${q}" ya vishayavar madad tayar ahe. Tumhi "note ...", "timer 10", kiva kontahi prashna vicharu shakta.`;
-    }
-
-    function addMsg(role, text) {
-      app.messages.push({ role, text, time: getTimeNow() });
-      if (app.messages.length > 100) app.messages = app.messages.slice(-100);
-      persist();
-    }
-
-    async function sendPrompt(text) {
-      const clean = text.trim();
-      if (!clean) return;
-      document.getElementById("msgInput").value = "";
-      addMsg("user", clean);
-      const ans = await replyFor(clean);
-      addMsg("ai", ans);
-      speak(ans);
-    }
-
-    function esc(s) {
-      return s.replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-    }
-
-    function renderChat() {
-      const box = document.getElementById("chatStream");
-      box.innerHTML = "";
-      app.messages.forEach((m) => {
-        const row = document.createElement("div");
-        row.className = `msg ${m.role}`;
-
-        const b = document.createElement("div");
-        b.className = "bubble";
-        b.textContent = m.text;
-
-        const foot = document.createElement("div");
-        foot.className = "msg-foot";
-        foot.innerHTML = `<span>${m.role === "user" ? "You" : "Gemini AI"} • ${m.time}</span>`;
-
-        if (m.role === "ai") {
-          const sp = document.createElement("button");
-          sp.className = "mini-act";
-          sp.textContent = "🔊 Bol";
-          sp.onclick = () => speak(m.text);
-
-          const sv = document.createElement("button");
-          sv.className = "mini-act";
-          sv.textContent = "★ Save";
-          sv.onclick = () => {
-            app.saved.unshift({ id: Date.now(), text: m.text, time: m.time });
-            persist();
-            toast("Saved to Bookmarks!");
-          };
-
-          foot.append(sp, sv);
-        }
-
-        row.append(b, foot);
-        box.appendChild(row);
-      });
-      window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
-    }
-
-    function renderNotes() {
-      const c = document.getElementById("notesContainer");
-      c.innerHTML = "";
-      if (!app.notes.length) {
-        c.innerHTML = `<div class="card-note">Kontihi note nahi.</div>`;
-        return;
-      }
-      app.notes.forEach((n) => {
-        const div = document.createElement("div");
-        div.className = "list-item";
-        div.innerHTML = `<span>${esc(n.text)}</span><button class="del-x">✕</button>`;
-        div.querySelector(".del-x").onclick = () => {
-          app.notes = app.notes.filter((x) => x.id !== n.id);
-          persist();
-          toast("Note removed");
-        };
-        c.appendChild(div);
-      });
+      if (tab === "saved") renderSaved();
     }
 
     function renderSaved() {
-      const c = document.getElementById("savedContainer");
-      c.innerHTML = "";
-      if (!app.saved.length) {
-        c.innerHTML = `<div class="card-note">Ajun kontahi reply save kelela nahi.</div>`;
+      const box = document.getElementById("savedList");
+      if (!savedItems.length) {
+        box.textContent = "Ajun kahi save kelele nahiye.";
         return;
       }
-      app.saved.forEach((s) => {
-        const div = document.createElement("div");
-        div.className = "list-item";
-        div.innerHTML = `<span>${esc(s.text)}</span><button class="del-x">✕</button>`;
-        div.querySelector(".del-x").onclick = () => {
-          app.saved = app.saved.filter((x) => x.id !== s.id);
-          persist();
-          toast("Removed from saved");
+      box.innerHTML = savedItems.map((item, i) => `<div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.08);">${i + 1}. ${item}</div>`).join("");
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const cur = langs[langIdx];
+      u.lang = cur === "HI" ? "hi-IN" : cur === "EN" ? "en-US" : "mr-IN";
+      window.speechSynthesis.speak(u);
+    }
+
+    function appendMessage(text, isUser) {
+      const chat = document.getElementById("view-chat");
+      const wrap = document.createElement("div");
+      wrap.className = "bubble" + (isUser ? " user" : "");
+      const body = document.createElement("div");
+      body.textContent = text;
+      wrap.appendChild(body);
+
+      if (!isUser) {
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        meta.innerHTML = `<span>Gemini AI • ${time}</span>`;
+
+        const bolBtn = document.createElement("button");
+        bolBtn.className = "mini-btn";
+        bolBtn.textContent = "Bol";
+        bolBtn.onclick = () => speakText(body.textContent);
+
+        const saveBtn = document.createElement("button");
+        saveBtn.className = "mini-btn";
+        saveBtn.textContent = "Save";
+        saveBtn.onclick = () => {
+          savedItems.push(body.textContent);
+          saveBtn.textContent = "Saved";
         };
-        c.appendChild(div);
-      });
-    }
 
-    function renderAll() {
-      document.body.classList.toggle("light-mode", Boolean(app.lightTheme));
-
-      const lLabels = { "mr-IN": "मराठी", "hi-IN": "हिन्दी", "en-IN": "English" };
-      document.getElementById("heroLang").textContent = lLabels[app.lang] || app.lang;
-      document.getElementById("cfgLang").value = app.lang;
-      document.getElementById("cfgTone").value = app.tone;
-      document.getElementById("cfgAutoSpeak").checked = app.autoSpeak;
-      document.getElementById("cfgAutoSend").checked = app.autoSend;
-      document.getElementById("cfgSmartCmd").checked = app.smartCmd;
-      document.getElementById("cfgLightTheme").checked = app.lightTheme;
-      document.getElementById("cfgRate").value = app.rate;
-      document.getElementById("rateValLabel").textContent = `${Number(app.rate).toFixed(1)}x`;
-      document.getElementById("cfgApiKey").value = app.apiKey;
-
-      const u = app.user;
-      const initial = (u.name || "N").trim().charAt(0).toUpperCase() || "N";
-      document.getElementById("topAvatar").textContent = initial;
-      document.getElementById("topSub").textContent = u.loggedIn
-        ? `${u.name} • ${u.email || "Active"}`
-        : "Guest • Voice + Chat + Tools";
-      document.getElementById("authStateTag").textContent = u.loggedIn ? "Signed In" : "Guest";
-      document.getElementById("pfName").value = u.name || "";
-      document.getElementById("pfEmail").value = u.email || "";
-      document.getElementById("pfRole").value = u.role || "";
-
-      renderChat();
-      renderNotes();
-      renderSaved();
-    }
-
-    function openPanel(name) {
-      document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
-      document.querySelectorAll(".dock-btn").forEach((b) => b.classList.remove("active"));
-      document.getElementById(`panel-${name}`).classList.add("active");
-      document.querySelector(`.dock-btn[data-panel="${name}"]`).classList.add("active");
-      document.getElementById("composerBar").classList.toggle("hidden", name !== "chat");
-    }
-
-    document.querySelectorAll(".dock-btn").forEach((btn) => {
-      btn.addEventListener("click", () => openPanel(btn.dataset.panel));
-    });
-
-    document.getElementById("langBtn").addEventListener("click", () => {
-      const seq = ["mr-IN", "hi-IN", "en-IN"];
-      app.lang = seq[(seq.indexOf(app.lang) + 1) % seq.length];
-      persist();
-      toast("Language: " + app.lang);
-    });
-
-    document.getElementById("themeBtn").addEventListener("click", () => {
-      app.lightTheme = !app.lightTheme;
-      persist();
-      toast(app.lightTheme ? "Light Mode" : "Dark Mode");
-    });
-
-    document.getElementById("newChatBtn").addEventListener("click", () => {
-      openPanel("chat");
-      app.messages = [{ role: "ai", text: "Navin session suru zala! Kay vicharayche ahe?", time: getTimeNow() }];
-      persist();
-      toast("New chat ready");
-    });
-
-    const chipItems = [
-      { label: "📝 Note: Study 2h", q: "note Study 2 hours daily" },
-      { label: "⏱️ Timer 5s", q: "timer 5" },
-      { label: "🔒 Lock Voice", q: "Lock screen voice kasa set karaycha?" },
-      { label: "🎯 Daily Plan", q: "Mala aajcha smart study & productivity plan sanga" }
-    ];
-    const chipBar = document.getElementById("quickChips");
-    chipItems.forEach((item) => {
-      const el = document.createElement("button");
-      el.className = "chip";
-      el.textContent = item.label;
-      el.onclick = () => sendPrompt(item.q);
-      chipBar.appendChild(el);
-    });
-
-    document.getElementById("barSendBtn").addEventListener("click", () => sendPrompt(document.getElementById("msgInput").value));
-    document.getElementById("msgInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") sendPrompt(e.target.value);
-    });
-    document.getElementById("barMicBtn").addEventListener("click", toggleMic);
-    document.getElementById("voiceStartBtn").addEventListener("click", toggleMic);
-    document.getElementById("voiceStopBtn").addEventListener("click", stopSpeak);
-    document.getElementById("voiceLockGuideBtn").addEventListener("click", () => {
-      openPanel("chat");
-      sendPrompt("Lock screen voice activation kasa set karaycha?");
-    });
-
-    document.getElementById("addNoteBtn").addEventListener("click", () => {
-      const v = document.getElementById("noteField").value.trim();
-      if (!v) return toast("Note text taka");
-      app.notes.unshift({ id: Date.now(), text: v });
-      document.getElementById("noteField").value = "";
-      persist();
-      toast("Note saved!");
-    });
-
-    document.getElementById("exportJsonBtn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(app, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "nexus-gemini-backup.json";
-      a.click();
-      URL.revokeObjectURL(url);
-      toast("Backup downloaded!");
-    });
-
-    document.getElementById("copySummaryBtn").addEventListener("click", async () => {
-      const summary = `User: ${app.user.name} (${app.user.email || "Guest"}) | Notes: ${app.notes.length} | Saved: ${app.saved.length}`;
-      try {
-        await navigator.clipboard.writeText(summary);
-        toast("Summary copied!");
-      } catch {
-        toast("Copy not allowed here");
+        meta.appendChild(bolBtn);
+        meta.appendChild(saveBtn);
+        wrap.appendChild(meta);
       }
-    });
 
-    document.getElementById("restoreJsonBtn").addEventListener("click", () => {
-      const raw = document.getElementById("restoreBox").value.trim();
-      if (!raw) return toast("JSON paste kara");
-      try {
-        const data = JSON.parse(raw);
-        app = { ...structuredClone(INIT_STATE), ...data, user: { ...structuredClone(INIT_STATE.user), ...(data.user || {}) } };
-        persist();
-        toast("Data restored!");
-      } catch {
-        toast("Invalid JSON format");
+      chat.appendChild(wrap);
+      chat.scrollTop = chat.scrollHeight;
+      return body;
+    }
+
+    async function callGemini(prompt) {
+      const key = getApiKey();
+      if (!key) {
+        return "Settings madhe tumchi Gemini API key save kara, mhanje me live uttar deu shakel.";
       }
-    });
+      const curLang = langs[langIdx];
+      const langInstruction = curLang === "HI"
+        ? "Reply in Hindi (Devanagari or Hinglish as natural)."
+        : curLang === "EN"
+        ? "Reply in clear English."
+        : "Reply in Marathi (Marathi or clear conversational Marathi).";
 
-    document.querySelectorAll(".seg-btn").forEach((b) => {
-      b.addEventListener("click", () => {
-        document.querySelectorAll(".seg-btn").forEach((x) => x.classList.remove("active"));
-        b.classList.add("active");
-        const m = b.dataset.mode;
-        document.getElementById("mode-login").classList.toggle("hidden", m !== "login");
-        document.getElementById("mode-signup").classList.toggle("hidden", m !== "signup");
-        document.getElementById("mode-forgot").classList.toggle("hidden", m !== "forgot");
+      chatHistory.push({ role: "user", parts: [{ text: prompt }] });
+      const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(key);
+
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: langInstruction }] },
+          contents: chatHistory.slice(-10)
+        })
       });
-    });
 
-    document.getElementById("btnLogin").addEventListener("click", () => {
-      const em = document.getElementById("inEmail").value.trim();
-      if (!em) return toast("Gmail / Email taka");
-      app.user = {
-        ...app.user,
-        email: em,
-        name: app.user.name && app.user.name !== "Guest User" ? app.user.name : em.split("@")[0],
-        provider: "email",
-        loggedIn: true
+      const data = await response.json();
+      if (!response.ok) {
+        chatHistory.pop();
+        const errMsg = data?.error?.message || ("HTTP " + response.status);
+        throw new Error(errMsg);
+      }
+
+      const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "Uttar milale nahi.";
+      chatHistory.push({ role: "model", parts: [{ text: reply }] });
+      return reply;
+    }
+
+    async function handleSend(e) {
+      e.preventDefault();
+      const input = document.getElementById("msgInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = "";
+      appendMessage(text, true);
+      const replyNode = appendMessage("Vichar karat aahe...", false);
+
+      try {
+        replyNode.textContent = await callGemini(text);
+      } catch (err) {
+        replyNode.textContent = "API error: " + err.message;
+      }
+    }
+
+    function startVoice() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        alert("Ya browser/WebView madhe speech recognition support nahiye. Type karun vichara.");
+        return;
+      }
+      const rec = new SR();
+      const cur = langs[langIdx];
+      rec.lang = cur === "HI" ? "hi-IN" : cur === "EN" ? "en-US" : "mr-IN";
+      rec.onresult = (ev) => {
+        const spoken = ev.results[0][0].transcript;
+        document.getElementById("msgInput").value = spoken;
       };
-      persist();
-      toast("Logged in!");
-    });
+      rec.start();
+    }
 
-    document.getElementById("btnGmail").addEventListener("click", () => {
-      const em = document.getElementById("inEmail").value.trim() || "account.user@gmail.com";
-      app.user = {
-        ...app.user,
-        email: em,
-        name: em.split("@")[0],
-        provider: "gmail",
-        loggedIn: true
-      };
-      persist();
-      toast("Gmail connected!");
-    });
-
-    document.getElementById("btnSignup").addEventListener("click", () => {
-      const nm = document.getElementById("upName").value.trim();
-      const em = document.getElementById("upEmail").value.trim();
-      if (!nm || !em) return toast("Name ani Email taka");
-      app.user = { ...app.user, name: nm, email: em, provider: "signup", loggedIn: true };
-      persist();
-      toast("Account created!");
-    });
-
-    document.getElementById("btnForgot").addEventListener("click", () => {
-      const em = document.getElementById("fgEmail").value.trim();
-      if (!em) return toast("Registered Gmail taka");
-      document.getElementById("fgOutput").textContent = `Recovery instructions sent to ${em} (check Inbox / Spam).`;
-      toast("Reset link ready");
-    });
-
-    document.getElementById("btnSaveProfile").addEventListener("click", () => {
-      app.user.name = document.getElementById("pfName").value.trim() || "User";
-      app.user.email = document.getElementById("pfEmail").value.trim();
-      app.user.role = document.getElementById("pfRole").value.trim();
-      app.user.loggedIn = true;
-      persist();
-      toast("Profile saved!");
-    });
-
-    document.getElementById("btnLogout").addEventListener("click", () => {
-      app.user.loggedIn = false;
-      persist();
-      toast("Logged out");
-    });
-
-    document.getElementById("cfgLang").addEventListener("change", (e) => { app.lang = e.target.value; persist(); });
-    document.getElementById("cfgTone").addEventListener("change", (e) => { app.tone = e.target.value; persist(); });
-    document.getElementById("cfgAutoSpeak").addEventListener("change", (e) => { app.autoSpeak = e.target.checked; persist(); });
-    document.getElementById("cfgAutoSend").addEventListener("change", (e) => { app.autoSend = e.target.checked; persist(); });
-    document.getElementById("cfgSmartCmd").addEventListener("change", (e) => { app.smartCmd = e.target.checked; persist(); });
-    document.getElementById("cfgLightTheme").addEventListener("change", (e) => { app.lightTheme = e.target.checked; persist(); });
-    document.getElementById("cfgRate").addEventListener("input", (e) => {
-      app.rate = parseFloat(e.target.value);
-      document.getElementById("rateValLabel").textContent = `${app.rate.toFixed(1)}x`;
-      persist();
-    });
-
-    document.getElementById("btnSaveKey").addEventListener("click", () => {
-      app.apiKey = document.getElementById("cfgApiKey").value.trim();
-      persist();
-      toast("API key saved");
-    });
-
-    document.getElementById("btnClearMsgs").addEventListener("click", () => {
-      app.messages = [{ role: "ai", text: "Chat clear zala!", time: getTimeNow() }];
-      persist();
-      toast("Chat cleared");
-    });
-
-    document.getElementById("btnResetAll").addEventListener("click", () => {
-      localStorage.removeItem(STORE_KEY);
-      app = structuredClone(INIT_STATE);
-      persist();
-      toast("Factory reset complete");
-    });
-
-    renderAll();
+    refreshApiStatus();
   </script>
 </body>
 </html>
