@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Nexus AI — Smart Chat Workspace</title>
+  <title>Nexus AI — Ready Public Edition</title>
   <style>
     :root {
       --bg: #030917;
@@ -20,521 +20,187 @@
       --muted: #94a3b8;
       --border: rgba(255, 255, 255, 0.1);
     }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden; touch-action: manipulation; }
+    body { display: flex; flex-direction: column; }
 
-    * {
-      box-sizing: border-box;
-      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
+    button, .tap { cursor: pointer; user-select: none; touch-action: manipulation; transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease; }
+    button:active, .tap:active { transform: scale(0.96); opacity: 0.88; }
 
-    html, body {
-      margin: 0;
-      padding: 0;
-      height: 100%;
-      background: var(--bg);
-      color: var(--text);
-      overflow: hidden;
-      touch-action: manipulation;
-    }
-
-    body {
-      display: flex;
-      flex-direction: column;
-    }
-
-    button, .tap {
-      cursor: pointer;
-      user-select: none;
-      touch-action: manipulation;
-      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
-    }
-    button:active, .tap:active {
-      transform: scale(0.96);
-      opacity: 0.88;
-    }
-
-    /* ==================== TOP CHATGPT-STYLE HEADER ==================== */
+    /* ==================== HEADER ==================== */
     .header {
       height: 56px;
       background: rgba(7, 18, 38, 0.96);
       border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 12px;
-      flex-shrink: 0;
-      z-index: 20;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px; flex-shrink: 0; z-index: 20;
     }
-
     .icon-square {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      display: grid;
-      place-items: center;
-      font-size: 1.05rem;
-      font-weight: 800;
+      width: 40px; height: 40px; border-radius: 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); display: grid; place-items: center;
+      font-size: 1.05rem; font-weight: 800;
     }
-
     .model-pill {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 7px 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--text);
-      font-weight: 800;
-      font-size: 0.88rem;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 999px; padding: 7px 14px;
+      display: flex; align-items: center; gap: 8px;
+      color: var(--text); font-weight: 800; font-size: 0.88rem;
     }
+    .dot-live { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
 
-    .dot-live {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--gold);
-    }
-    .dot-live.on {
-      background: var(--green);
-      box-shadow: 0 0 8px var(--green);
-    }
-
-    /* ==================== SLIDE-OUT SIDEBAR DRAWER (ChatGPT Style) ==================== */
+    /* ==================== SIDEBAR DRAWER ==================== */
     #drawerBackdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 16, 0.72);
-      backdrop-filter: blur(4px);
-      z-index: 90;
-      display: none;
+      position: fixed; inset: 0; background: rgba(2, 6, 16, 0.72);
+      backdrop-filter: blur(4px); z-index: 90; display: none;
     }
     #drawerBackdrop.open { display: block; }
-
     #sideDrawer {
-      position: fixed;
-      top: 0;
-      bottom: 0;
-      left: 0;
-      width: 285px;
-      max-width: 82vw;
-      background: var(--sidebar);
-      border-right: 1px solid var(--border);
-      z-index: 100;
-      transform: translateX(-102%);
-      transition: transform 0.22s ease;
-      display: flex;
-      flex-direction: column;
-      padding: 14px;
-      gap: 12px;
+      position: fixed; top: 0; bottom: 0; left: 0; width: 285px; max-width: 82vw;
+      background: var(--sidebar); border-right: 1px solid var(--border);
+      z-index: 100; transform: translateX(-102%); transition: transform 0.22s ease;
+      display: flex; flex-direction: column; padding: 14px; gap: 12px;
     }
     #sideDrawer.open { transform: translateX(0); }
-
     .new-chat-btn {
-      width: 100%;
-      background: linear-gradient(135deg, var(--blue), #1d4ed8);
-      color: #fff;
-      border: none;
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-weight: 800;
-      font-size: 0.9rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      min-height: 46px;
+      width: 100%; background: linear-gradient(135deg, var(--blue), #1d4ed8);
+      color: #fff; border: none; border-radius: 14px; padding: 12px 14px;
+      font-weight: 800; font-size: 0.9rem;
+      display: flex; align-items: center; justify-content: space-between; min-height: 46px;
     }
-
-    .drawer-tools {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
+    .drawer-tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .d-tool {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      color: var(--gold);
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 9px 4px;
-      text-align: center;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      color: var(--gold); font-size: 0.74rem; font-weight: 700; padding: 9px 4px; text-align: center;
     }
-
-    .history-label {
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--muted);
-      font-weight: 700;
-      margin-top: 4px;
-    }
-
-    #threadList {
-      flex: 1;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
+    .history-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); font-weight: 700; margin-top: 4px; }
+    #threadList { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
     .thread-item {
-      background: transparent;
-      border: 1px solid transparent;
-      border-radius: 11px;
-      padding: 10px 11px;
-      color: #cbd5e1;
-      font-size: 0.84rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      text-align: left;
+      background: transparent; border: 1px solid transparent; border-radius: 11px;
+      padding: 10px 11px; color: #cbd5e1; font-size: 0.84rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left;
     }
-    .thread-item.active {
-      background: var(--surface);
-      border-color: rgba(250, 204, 21, 0.35);
-      color: #fff;
-      font-weight: 700;
-    }
-    .thread-title {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      flex: 1;
-    }
-    .del-thread {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-weight: 800;
-      padding: 4px 7px;
-      font-size: 0.8rem;
-    }
+    .thread-item.active { background: var(--surface); border-color: rgba(250, 204, 21, 0.35); color: #fff; font-weight: 700; }
+    .thread-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+    .del-thread { background: none; border: none; color: var(--muted); font-weight: 800; padding: 4px 7px; font-size: 0.8rem; }
+    .drawer-footer { border-top: 1px solid var(--border); padding-top: 10px; display: flex; gap: 8px; }
 
-    .drawer-footer {
-      border-top: 1px solid var(--border);
-      padding-top: 10px;
-      display: flex;
-      gap: 8px;
-    }
-
-    /* ==================== MAIN CHAT STREAM ==================== */
+    /* ==================== CHAT STREAM ==================== */
     #chatScroll {
-      flex: 1;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      padding: 16px 14px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
+      flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 16px 14px 20px; display: flex; flex-direction: column; gap: 18px;
     }
-
-    /* Empty / New Chat Welcome Screen */
     .welcome-hero {
-      margin: auto 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 14px;
-      padding: 10px 4px;
+      margin: auto 0; display: flex; flex-direction: column; align-items: center;
+      text-align: center; gap: 14px; padding: 10px 4px;
     }
     .hero-emblem {
-      width: 58px;
-      height: 58px;
-      border-radius: 18px;
+      width: 58px; height: 58px; border-radius: 18px;
       background: linear-gradient(135deg, var(--blue), var(--gold));
-      color: #030917;
-      display: grid;
-      place-items: center;
-      font-size: 1.55rem;
-      font-weight: 900;
-      box-shadow: 0 10px 28px rgba(37, 99, 235, 0.38);
+      color: #030917; display: grid; place-items: center;
+      font-size: 1.55rem; font-weight: 900; box-shadow: 0 10px 28px rgba(37, 99, 235, 0.38);
     }
-    .hero-title {
-      font-size: 1.25rem;
-      font-weight: 800;
-      margin: 0;
-    }
-    .hero-sub {
-      font-size: 0.84rem;
-      color: var(--muted);
-      margin: 0;
-      max-width: 310px;
-      line-height: 1.45;
-    }
-    .starter-grid {
-      width: 100%;
-      max-width: 440px;
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 9px;
-      margin-top: 6px;
-    }
+    .hero-title { font-size: 1.25rem; font-weight: 800; margin: 0; }
+    .hero-sub { font-size: 0.84rem; color: var(--muted); margin: 0; max-width: 320px; line-height: 1.45; }
+    .starter-grid { width: 100%; max-width: 440px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-top: 6px; }
     .starter-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      text-align: left;
-      color: var(--text);
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; text-align: left; color: var(--text); display: flex; flex-direction: column; gap: 4px;
     }
-    .starter-card strong {
-      color: var(--gold);
-      font-size: 0.82rem;
-    }
-    .starter-card span {
-      color: var(--muted);
-      font-size: 0.74rem;
-      line-height: 1.3;
-    }
+    .starter-card strong { color: var(--gold); font-size: 0.82rem; }
+    .starter-card span { color: var(--muted); font-size: 0.74rem; line-height: 1.3; }
 
-    /* Message Rows (ChatGPT Clean Stream) */
-    .msg-row {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-width: 100%;
-    }
-    .msg-row.user {
-      align-items: flex-end;
-    }
+    .msg-row { display: flex; flex-direction: column; gap: 6px; max-width: 100%; }
+    .msg-row.user { align-items: flex-end; }
     .user-pill {
-      background: var(--surface-2);
-      border: 1px solid rgba(59, 130, 246, 0.35);
-      color: #fff;
-      padding: 11px 15px;
-      border-radius: 20px;
-      border-bottom-right-radius: 5px;
-      max-width: 84%;
-      line-height: 1.5;
-      white-space: pre-wrap;
-      word-break: break-word;
-      font-size: 0.94rem;
+      background: var(--surface-2); border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #fff; padding: 11px 15px; border-radius: 20px; border-bottom-right-radius: 5px;
+      max-width: 84%; line-height: 1.5; white-space: pre-wrap; word-break: break-word; font-size: 0.94rem;
     }
-    .user-pill img {
-      max-width: 100%;
-      border-radius: 12px;
-      margin-top: 8px;
-      display: block;
-    }
-
-    .ai-turn {
-      display: flex;
-      gap: 11px;
-      align-items: flex-start;
-      width: 100%;
-    }
+    .user-pill img { max-width: 100%; border-radius: 12px; margin-top: 8px; display: block; }
+    .ai-turn { display: flex; gap: 11px; align-items: flex-start; width: 100%; }
     .ai-badge {
-      width: 30px;
-      height: 30px;
-      border-radius: 10px;
+      width: 30px; height: 30px; border-radius: 10px;
       background: linear-gradient(135deg, var(--blue), var(--gold));
-      color: #030917;
-      font-weight: 900;
-      font-size: 0.82rem;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      margin-top: 2px;
+      color: #030917; font-weight: 900; font-size: 0.82rem;
+      display: grid; place-items: center; flex-shrink: 0; margin-top: 2px;
     }
-    .ai-body {
-      flex: 1;
-      min-width: 0;
-      line-height: 1.62;
-      font-size: 0.95rem;
-      color: #f1f5f9;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-    .ai-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 8px;
-      flex-wrap: wrap;
-    }
+    .ai-body { flex: 1; min-width: 0; line-height: 1.62; font-size: 0.95rem; color: #f1f5f9; white-space: pre-wrap; word-break: break-word; }
+    .ai-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
     .act-btn {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      border-radius: 8px;
-      padding: 5px 10px;
-      font-size: 0.73rem;
-      font-weight: 700;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--muted); border-radius: 8px; padding: 5px 10px; font-size: 0.73rem; font-weight: 700;
     }
     .act-btn:active { color: var(--gold); }
 
-    /* ==================== FLOATING COMPOSER BAR (ChatGPT Style) ==================== */
-    .composer-dock {
-      padding: 8px 12px 12px;
-      background: linear-gradient(to top, var(--bg) 75%, transparent);
-      flex-shrink: 0;
-    }
+    /* ==================== COMPOSER BAR ==================== */
+    .composer-dock { padding: 8px 12px 12px; background: linear-gradient(to top, var(--bg) 75%, transparent); flex-shrink: 0; }
     #attachStrip {
-      display: none;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 7px 12px;
-      margin-bottom: 8px;
-      font-size: 0.78rem;
-      color: var(--gold);
-      align-items: center;
-      justify-content: space-between;
+      display: none; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 7px 12px; margin-bottom: 8px;
+      font-size: 0.78rem; color: var(--gold); align-items: center; justify-content: space-between;
     }
     .pill-input-box {
-      background: var(--surface);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 26px;
-      padding: 6px 8px;
-      display: flex;
-      align-items: flex-end;
-      gap: 6px;
+      background: var(--surface); border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 26px; padding: 6px 8px; display: flex; align-items: flex-end; gap: 6px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
     }
     .round-tool {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      border: none;
-      background: var(--surface-2);
-      color: var(--gold);
-      font-weight: 900;
-      font-size: 1.15rem;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
+      width: 38px; height: 38px; border-radius: 50%; border: none;
+      background: var(--surface-2); color: var(--gold); font-weight: 900; font-size: 1.15rem;
+      display: grid; place-items: center; flex-shrink: 0;
     }
     #promptBox {
-      flex: 1;
-      background: transparent;
-      border: none;
-      outline: none;
-      color: var(--text);
-      font-size: 0.96rem;
-      line-height: 1.4;
-      max-height: 120px;
-      min-height: 38px;
-      padding: 8px 4px;
-      resize: none;
+      flex: 1; background: transparent; border: none; outline: none;
+      color: var(--text); font-size: 0.96rem; line-height: 1.4;
+      max-height: 120px; min-height: 38px; padding: 8px 4px; resize: none;
     }
     #promptBox::placeholder { color: var(--muted); }
-
     .voice-orb-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      border: none;
-      background: var(--gold-dim);
-      color: var(--gold);
-      font-weight: 800;
-      font-size: 0.74rem;
-      flex-shrink: 0;
+      width: 44px; height: 38px; border-radius: 19px; border: none;
+      background: var(--gold-dim); color: var(--gold); font-weight: 800; font-size: 0.74rem; flex-shrink: 0;
     }
     .send-circle {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      border: none;
-      background: var(--gold);
-      color: #030917;
-      font-weight: 900;
-      font-size: 1.05rem;
-      flex-shrink: 0;
+      width: 38px; height: 38px; border-radius: 50%; border: none;
+      background: var(--gold); color: #030917; font-weight: 900; font-size: 1.05rem; flex-shrink: 0;
     }
 
-    /* ==================== MODALS (Settings, Voice Live, Saved, Lock) ==================== */
+    /* ==================== MODALS ==================== */
     .modal-sheet {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 16, 0.86);
-      backdrop-filter: blur(8px);
-      z-index: 150;
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
+      position: fixed; inset: 0; background: rgba(2, 6, 16, 0.88);
+      backdrop-filter: blur(8px); z-index: 150; display: none;
+      align-items: flex-end; justify-content: center;
     }
     .modal-sheet.open { display: flex; }
     .sheet-card {
-      width: 100%;
-      max-width: 500px;
-      max-height: 88vh;
-      overflow-y: auto;
-      background: var(--sidebar);
-      border-top: 1px solid rgba(250, 204, 21, 0.3);
-      border-radius: 22px 22px 0 0;
-      padding: 18px 16px 26px;
-      display: flex;
-      flex-direction: column;
-      gap: 13px;
+      width: 100%; max-width: 500px; max-height: 92vh; overflow-y: auto;
+      background: var(--sidebar); border-top: 1px solid rgba(250, 204, 21, 0.3);
+      border-radius: 22px 22px 0 0; padding: 18px 16px 26px;
+      display: flex; flex-direction: column; gap: 12px;
     }
-    .sheet-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
-    }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
     .sheet-head strong { color: var(--gold); font-size: 1rem; }
-
     .field {
-      width: 100%;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 12px;
-      font-size: 0.92rem;
-      min-height: 44px;
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px;
+      font-size: 0.92rem; min-height: 44px;
     }
-    .btn-gold {
-      background: var(--gold);
-      color: #030917;
-      border: none;
-      border-radius: 12px;
-      padding: 11px 15px;
-      font-weight: 800;
-      min-height: 44px;
-    }
-    .btn-blue {
-      background: var(--blue);
-      color: #fff;
-      border: none;
-      border-radius: 12px;
-      padding: 11px 15px;
-      font-weight: 700;
-      min-height: 44px;
-    }
-    .btn-red {
-      background: rgba(239, 68, 68, 0.18);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-weight: 700;
-      min-height: 42px;
-    }
+    .btn-gold { background: var(--gold); color: #030917; border: none; border-radius: 12px; padding: 11px 15px; font-weight: 800; min-height: 44px; }
+    .btn-blue { background: var(--blue); color: #fff; border: none; border-radius: 12px; padding: 11px 15px; font-weight: 700; min-height: 44px; }
+    .btn-red { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); border-radius: 12px; padding: 10px 14px; font-weight: 700; min-height: 42px; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; }
 
+    .vision-preview-box {
+      width: 100%; background: #020612; border: 1px solid rgba(250, 204, 21, 0.3);
+      border-radius: 14px; overflow: hidden; display: none; flex-direction: column; align-items: center;
+    }
+    .vision-preview-box.active { display: flex; }
+    #visionVideo { width: 100%; max-height: 180px; object-fit: cover; background: #000; }
     .live-ring {
-      width: 118px;
-      height: 118px;
-      border-radius: 50%;
-      margin: 8px auto;
+      width: 112px; height: 112px; border-radius: 50%; margin: 4px auto;
       background: radial-gradient(circle, var(--gold) 12%, var(--blue) 88%);
-      color: #030917;
-      font-weight: 900;
-      font-size: 0.92rem;
-      display: grid;
-      place-items: center;
-      border: none;
+      color: #030917; font-weight: 900; font-size: 0.86rem;
+      display: grid; place-items: center; border: none; padding: 8px; text-align: center;
     }
     .live-ring.active { animation: pulseRing 1.2s infinite; }
     @keyframes pulseRing {
@@ -542,29 +208,20 @@
       70% { transform: scale(1.06); box-shadow: 0 0 0 22px rgba(250, 204, 21, 0); }
       100% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(250, 204, 21, 0); }
     }
+    .live-transcript-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; font-size: 0.83rem; color: #e2e8f0; text-align: left;
+      max-height: 110px; overflow-y: auto; line-height: 1.45;
+    }
 
     #lockScreen {
-      position: fixed;
-      inset: 0;
-      background: #030917;
-      z-index: 9999;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
+      position: fixed; inset: 0; background: #030917; z-index: 9999;
+      display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px;
     }
     .lock-panel {
-      width: 100%;
-      max-width: 330px;
-      background: var(--sidebar);
-      border: 1px solid rgba(250, 204, 21, 0.35);
-      border-radius: 20px;
-      padding: 24px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      text-align: center;
+      width: 100%; max-width: 330px; background: var(--sidebar);
+      border: 1px solid rgba(250, 204, 21, 0.35); border-radius: 20px;
+      padding: 24px 20px; display: flex; flex-direction: column; gap: 12px; text-align: center;
     }
   </style>
 </head>
@@ -585,7 +242,7 @@
   <!-- Sidebar Drawer Backdrop -->
   <div id="drawerBackdrop"></div>
 
-  <!-- ChatGPT-Style Left History & Tools Drawer -->
+  <!-- Left Drawer -->
   <aside id="sideDrawer">
     <button type="button" class="new-chat-btn" id="btnNewChat">
       <span>+ New Chat</span>
@@ -607,26 +264,25 @@
     </div>
   </aside>
 
-  <!-- Minimal ChatGPT-Style Top Header -->
+  <!-- Header -->
   <header class="header">
     <button type="button" class="icon-square" id="btnOpenDrawer" aria-label="Menu">&#9776;</button>
-
     <button type="button" class="model-pill" id="btnHeaderStatus">
       <span class="dot-live" id="statusDot"></span>
       <span>Nexus AI</span>
       <span style="color:var(--gold);font-size:0.75rem;" id="headerLangTag">MR</span>
     </button>
-
     <button type="button" class="icon-square" id="btnTopNewChat" aria-label="New Chat">+</button>
   </header>
 
-  <!-- Main Chat Stream -->
+  <!-- Chat Stream -->
   <main id="chatScroll"></main>
 
-  <!-- Hidden File Input -->
+  <!-- Hidden File & Canvas Inputs -->
   <input id="fileInput" type="file" accept="image/*" style="display:none" />
+  <canvas id="visionCanvas" style="display:none"></canvas>
 
-  <!-- Floating ChatGPT-Style Composer -->
+  <!-- Composer -->
   <footer class="composer-dock">
     <div id="attachStrip">
       <span id="attachName">Image attached</span>
@@ -640,34 +296,44 @@
     </div>
   </footer>
 
-  <!-- ==================== MODAL 1: LIVE TALK & SCREEN VISION ==================== -->
+  <!-- ==================== MODAL 1: LIVE TALK & SCREEN SHARE ==================== -->
   <div class="modal-sheet" id="modalLive">
     <div class="sheet-card" style="text-align:center;">
       <div class="sheet-head">
-        <strong>Nexus Live Talk &amp; Vision</strong>
-        <button type="button" class="act-btn" data-close="modalLive">Close</button>
+        <strong>Nexus Live Talk &amp; Screen Share</strong>
+        <button type="button" class="act-btn" id="btnCloseLiveModal">Close</button>
       </div>
-      <p style="margin:0;color:var(--muted);font-size:0.83rem;">
-        Khali gol button var touch karun bola kinva screen screenshot upload karun vichara.
-      </p>
-      <button type="button" class="live-ring" id="btnLiveOrb">TAP TO TALK</button>
-      <div id="liveStateLabel" style="color:var(--gold);font-size:0.84rem;font-weight:700;">Ready</div>
 
-      <!-- Fallback input if WebView blocks SpeechRecognition -->
-      <div id="liveTextFallback" style="display:none;flex-direction:column;gap:8px;text-align:left;">
-        <div style="font-size:0.78rem;color:#fde047;">WebView mic block aslyamule ithe type karun bolun uttar ghya:</div>
-        <input id="liveFallbackInput" class="field" type="text" placeholder="Tumcha prashna liha..." />
-        <button type="button" class="btn-gold" id="btnLiveFallbackSend">Bolun Uttar Ghya</button>
+      <div class="vision-preview-box" id="visionPreviewBox">
+        <video id="visionVideo" autoplay playsinline muted></video>
+        <div style="width:100%;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;background:#071226;font-size:0.75rem;color:var(--gold);">
+          <span id="visionStreamTag">Live Screen / Camera Active</span>
+          <button type="button" class="act-btn" id="btnStopVisionStream">Stop Video</button>
+        </div>
+      </div>
+
+      <button type="button" class="live-ring" id="btnLiveOrb">TAP TO TALK</button>
+      <div id="liveStateLabel" style="color:var(--gold);font-size:0.84rem;font-weight:700;">Ready — Direct Ready to Use</div>
+
+      <div class="live-transcript-box" id="liveLogBox">
+        Public Ready Edition active aahe. Gol button dabun bola kinva Share Screen / Live Camera / Screenshot vaprun prashna vichara.
+      </div>
+
+      <div style="display:flex;gap:6px;align-items:center;">
+        <input id="liveQuickInput" class="field" type="text" placeholder="Ithe type karun bolun uttar ghya..." style="flex:1;" />
+        <button type="button" class="btn-gold" id="btnLiveQuickSend" style="padding:0 14px;">Ask &amp; Speak</button>
       </div>
 
       <div class="row" style="justify-content:center;">
-        <button type="button" class="btn-blue" id="btnStopAudio">Mute Voice</button>
-        <button type="button" class="btn-gold" id="btnLiveScreenshot">Screenshot Upload</button>
+        <button type="button" class="btn-blue" id="btnStartScreenShare">Share Screen</button>
+        <button type="button" class="btn-blue" id="btnStartLiveCam">Live Camera</button>
+        <button type="button" class="btn-gold" id="btnLiveScreenshot">Pick Screenshot</button>
+        <button type="button" class="btn-red" id="btnStopAudio">Mute</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL 2: SAVED ITEMS & NOTES ==================== -->
+  <!-- ==================== MODAL 2: SAVED ITEMS ==================== -->
   <div class="modal-sheet" id="modalSaved">
     <div class="sheet-card">
       <div class="sheet-head">
@@ -679,7 +345,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 3: SETTINGS & SECURITY ==================== -->
+  <!-- ==================== MODAL 3: SETTINGS ==================== -->
   <div class="modal-sheet" id="modalSettings">
     <div class="sheet-card">
       <div class="sheet-head">
@@ -687,11 +353,11 @@
         <button type="button" class="act-btn" data-close="modalSettings">Close</button>
       </div>
 
-      <label style="font-size:0.8rem;color:var(--muted);">1. Encrypted API Key (Local Device Only)</label>
-      <input id="settingsKeyInput" class="field" type="password" placeholder="Tumchi AI API Key paste kara..." />
+      <label style="font-size:0.8rem;color:var(--muted);">1. Optional Override API Key (Public Key Already Built-In)</label>
+      <input id="settingsKeyInput" class="field" type="password" placeholder="Optional custom API key..." />
       <div class="row">
         <button type="button" class="btn-gold" id="btnSaveKey">Save Key</button>
-        <button type="button" class="btn-red" id="btnDeleteKey">Remove Key</button>
+        <button type="button" class="btn-red" id="btnDeleteKey">Use Built-In Public Key</button>
       </div>
       <div id="keyFeedback" style="font-size:0.8rem;color:var(--gold);"></div>
 
@@ -715,24 +381,28 @@
 
   <script>
     const DB = {
-      KEY: "nexus_gpt_key_v1",
-      THREADS: "nexus_gpt_threads_v1",
-      ACTIVE_ID: "nexus_gpt_active_v1",
-      SAVED: "nexus_gpt_saved_v1",
-      USER: "nexus_gpt_user_v1",
-      PIN: "nexus_gpt_pin_v1",
-      LANG: "nexus_gpt_lang_v1"
+      KEY: "nexus_pub_key_v1",
+      THREADS: "nexus_pub_threads_v1",
+      ACTIVE_ID: "nexus_pub_active_v1",
+      SAVED: "nexus_pub_saved_v1",
+      USER: "nexus_pub_user_v1",
+      PIN: "nexus_pub_pin_v1",
+      LANG: "nexus_pub_lang_v1"
     };
-
-    const SALT = "NXS_GPT_2026_SAFE";
+    const SALT = "NXS_PUB_2026_READY";
     const LANGS = ["MR", "HI", "EN"];
     let langIndex = Number(localStorage.getItem(DB.LANG) || 0) % LANGS.length;
     let threads = [];
     let activeThreadId = null;
     let savedList = [];
     let attachedImg = null;
+
     let isLiveOn = false;
     let speechRec = null;
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let micStream = null;
+    let visionStream = null;
 
     function tap(el, fn) {
       if (!el) return;
@@ -743,10 +413,7 @@
         fn(e);
       }, { passive: false });
       el.addEventListener("click", (e) => {
-        if (handledTouch) {
-          handledTouch = false;
-          return;
-        }
+        if (handledTouch) { handledTouch = false; return; }
         fn(e);
       });
     }
@@ -759,7 +426,6 @@
       }
       return btoa(unescape(encodeURIComponent(out)));
     }
-
     function dec(b64) {
       if (!b64) return "";
       try {
@@ -769,11 +435,8 @@
           out += String.fromCharCode(raw.charCodeAt(i) ^ SALT.charCodeAt(i % SALT.length));
         }
         return out;
-      } catch (_) {
-        return "";
-      }
+      } catch (_) { return ""; }
     }
-
     function hashStr(s) {
       let h = 2166136261;
       const full = SALT + ":" + s;
@@ -784,29 +447,23 @@
       return (h >>> 0).toString(16);
     }
 
+    // Pre-configured Public Ready API Key
+    const PUBLIC_READY_API_KEY = "AQ.Ab8RN6JouUbF4JWBzFRpi56k0d6R_Oa7kL0AYid1mZOcZrti4Q";
+
     function getApiKey() {
-      // Also check previous Nexus storage key so user doesn't need to re-enter if already saved
-      const current = dec(localStorage.getItem(DB.KEY) || "").trim();
-      if (current) return current;
-      const prev = dec(localStorage.getItem("nexus_sec_key_enc_v3") || "").trim();
-      if (prev) {
-        localStorage.setItem(DB.KEY, enc(prev));
-        return prev;
-      }
-      return "";
+      const overrideKey = dec(localStorage.getItem(DB.KEY) || "").trim();
+      return overrideKey || PUBLIC_READY_API_KEY;
     }
 
     function initApp() {
       try { threads = JSON.parse(localStorage.getItem(DB.THREADS) || "[]"); } catch (_) { threads = []; }
       try { savedList = JSON.parse(localStorage.getItem(DB.SAVED) || "[]"); } catch (_) { savedList = []; }
-
       activeThreadId = localStorage.getItem(DB.ACTIVE_ID);
       if (!threads.length) {
         createNewThread(false);
       } else if (!threads.some(t => t.id === activeThreadId)) {
         activeThreadId = threads[0].id;
       }
-
       updateHeaderIndicators();
       renderThreadList();
       renderChatView();
@@ -822,14 +479,12 @@
     }
 
     function updateHeaderIndicators() {
-      const hasKey = Boolean(getApiKey());
-      document.getElementById("statusDot").classList.toggle("on", hasKey);
+      document.getElementById("statusDot").classList.add("on");
       const l = LANGS[langIndex];
       document.getElementById("headerLangTag").textContent = l;
       document.getElementById("btnCycleLangDrawer").textContent = "Lang: " + l;
     }
 
-    /* Drawer & Modals */
     function openDrawer() {
       renderThreadList();
       document.getElementById("drawerBackdrop").classList.add("open");
@@ -839,12 +494,14 @@
       document.getElementById("drawerBackdrop").classList.remove("open");
       document.getElementById("sideDrawer").classList.remove("open");
     }
-
     function openModal(id) {
       closeDrawer();
       if (id === "modalSettings") {
-        document.getElementById("settingsKeyInput").value = getApiKey();
-        document.getElementById("keyFeedback").textContent = getApiKey() ? "API Key active aahe." : "API Key set nahiye.";
+        const customKey = dec(localStorage.getItem(DB.KEY) || "").trim();
+        document.getElementById("settingsKeyInput").value = customKey;
+        document.getElementById("keyFeedback").textContent = customKey
+          ? "Custom API Key active aahe."
+          : "Public Ready-to-Use API Key active aahe (Kahi set karaychi garaj nahi).";
         try {
           const u = JSON.parse(localStorage.getItem(DB.USER) || "{}");
           document.getElementById("settingsNameInput").value = u.name || "";
@@ -854,12 +511,10 @@
       if (id === "modalSaved") renderSavedItems();
       document.getElementById(id).classList.add("open");
     }
-
     function closeModal(id) {
       document.getElementById(id).classList.remove("open");
     }
 
-    /* Threads (ChatGPT Conversation History) */
     function createNewThread(shouldRender = true) {
       const id = "t_" + Date.now();
       threads.unshift({ id, title: "New Chat", messages: [] });
@@ -871,23 +526,17 @@
         renderChatView();
       }
     }
-
     function getActiveThread() {
       let t = threads.find(x => x.id === activeThreadId);
-      if (!t) {
-        createNewThread(false);
-        t = threads[0];
-      }
+      if (!t) { createNewThread(false); t = threads[0]; }
       return t;
     }
-
     function renderThreadList() {
       const box = document.getElementById("threadList");
       box.innerHTML = "";
       threads.forEach(t => {
         const row = document.createElement("div");
         row.className = "thread-item" + (t.id === activeThreadId ? " active" : "");
-
         const titleBtn = document.createElement("div");
         titleBtn.className = "thread-title";
         titleBtn.textContent = t.title || "New Chat";
@@ -897,7 +546,6 @@
           closeDrawer();
           renderChatView();
         });
-
         const delBtn = document.createElement("button");
         delBtn.type = "button";
         delBtn.className = "del-thread";
@@ -911,14 +559,12 @@
           renderThreadList();
           renderChatView();
         });
-
         row.appendChild(titleBtn);
         row.appendChild(delBtn);
         box.appendChild(row);
       });
     }
 
-    /* Render Main ChatGPT-Style View */
     function renderChatView() {
       const scroll = document.getElementById("chatScroll");
       const thread = getActiveThread();
@@ -929,8 +575,8 @@
         hero.className = "welcome-hero";
         hero.innerHTML = `
           <div class="hero-emblem">N</div>
-          <h1 class="hero-title">Aaj mi kay madat karu?</h1>
-          <p class="hero-sub">Nexus AI sobat chat kara, photo/screenshot pathva, kinva Live Talk vapra.</p>
+          <h1 class="hero-title">Nexus AI — Ready to Use</h1>
+          <p class="hero-sub">API key chi garaj nahi. Chat kara, Live Talk vapra, kinva Screen/Photo dakhvun vichara.</p>
           <div class="starter-grid">
             <button type="button" class="starter-card" data-q="Aajcha ek chhan Marathi suvichar sanga.">
               <strong>Suvichar</strong>
@@ -983,7 +629,6 @@
 
       const turn = document.createElement("div");
       turn.className = "ai-turn";
-
       const badge = document.createElement("div");
       badge.className = "ai-badge";
       badge.textContent = "N";
@@ -1027,7 +672,6 @@
       actions.appendChild(speakBtn);
       actions.appendChild(copyBtn);
       actions.appendChild(saveBtn);
-
       col.appendChild(body);
       col.appendChild(actions);
       turn.appendChild(badge);
@@ -1038,8 +682,8 @@
       return body;
     }
 
-    /* Commands + Live AI Request */
     function runBuiltinCommand(text) {
+      if (!text) return null;
       const low = text.toLowerCase().trim();
       if (low.startsWith("note ")) {
         const note = text.slice(5).trim();
@@ -1066,21 +710,18 @@
       return null;
     }
 
-    async function fetchAIResponse(threadMessages, promptText, imgObj) {
+    async function fetchAIResponse(threadMessages, promptText, imgObj, audioObj) {
       const key = getApiKey();
-      if (!key) {
-        return "Menu (☰) -> Settings madhe jaun tumchi API key save kara, mhanje Nexus AI live uttar deil.";
-      }
-
       const l = LANGS[langIndex];
       let userPref = {};
       try { userPref = JSON.parse(localStorage.getItem(DB.USER) || "{}"); } catch (_) {}
 
       const sys = [
-        "You are Nexus AI, a smart, helpful assistant.",
-        l === "HI" ? "Reply in natural Hindi." : l === "EN" ? "Reply in clear English." : "Reply in clear, helpful Marathi.",
+        "You are Nexus AI, a smart, helpful voice and vision assistant.",
+        l === "HI" ? "Reply in natural, conversational Hindi." : l === "EN" ? "Reply in clear, conversational English." : "Reply in clear, natural Marathi.",
         userPref.name ? "User's name is " + userPref.name + "." : "",
-        userPref.style ? "Preferred style: " + userPref.style : ""
+        userPref.style ? "Preferred style: " + userPref.style : "",
+        audioObj ? "The user spoke via audio. Listen carefully and answer directly and concisely." : ""
       ].filter(Boolean).join(" ");
 
       const contents = threadMessages
@@ -1091,13 +732,29 @@
           parts: [{ text: m.text }]
         }));
 
-      const latestParts = [{ text: promptText || "Ya image madhe kay disat aahe te samjavun sanga." }];
-      if (imgObj && imgObj.base64) {
-        latestParts.push({ inlineData: { mimeType: imgObj.mimeType, data: imgObj.base64 } });
+      const latestParts = [];
+      if (audioObj && audioObj.base64) {
+        latestParts.push({
+          text: promptText || "Listen to this voice message and answer in the selected language. If an image/screen frame is also attached, examine it to answer."
+        });
+        latestParts.push({
+          inlineData: { mimeType: audioObj.mimeType, data: audioObj.base64 }
+        });
+      } else {
+        latestParts.push({
+          text: promptText || "Ya screen/image madhe kay disat aahe te samjavun sanga."
+        });
       }
+
+      if (imgObj && imgObj.base64) {
+        latestParts.push({
+          inlineData: { mimeType: imgObj.mimeType, data: imgObj.base64 }
+        });
+      }
+
       contents.push({ role: "user", parts: latestParts });
 
-      const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(key);
+      const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(key);
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1112,18 +769,23 @@
       return data?.candidates?.[0]?.content?.parts?.[0]?.text || "Uttar milale nahi.";
     }
 
-    async function sendTurn(text, imgObj, autoVoice) {
+    async function sendTurn(text, imgObj, autoVoice, audioObj = null) {
       const thread = getActiveThread();
       const wasEmpty = thread.messages.length === 0;
+      const activeFrame = imgObj || captureVisionFrame();
+
+      const displayLabel = audioObj
+        ? (activeFrame ? "Voice + Screen/Camera Question" : "Voice Question")
+        : (text || "[Screen / Photo]");
 
       const userMsg = {
         role: "user",
-        text: text || "[Photo / Screenshot]",
-        imgUrl: imgObj ? imgObj.dataUrl : null
+        text: displayLabel,
+        imgUrl: activeFrame ? activeFrame.dataUrl : null
       };
       thread.messages.push(userMsg);
-      if (wasEmpty && text) {
-        thread.title = text.slice(0, 28);
+      if (wasEmpty && displayLabel) {
+        thread.title = displayLabel.slice(0, 28);
         renderThreadList();
       }
       saveThreads();
@@ -1131,115 +793,236 @@
       if (wasEmpty) renderChatView();
       else appendMessageNode(userMsg);
 
-      const cmdOut = !imgObj ? runBuiltinCommand(text) : null;
+      const cmdOut = (!activeFrame && !audioObj) ? runBuiltinCommand(text) : null;
       if (cmdOut) {
         const aiCmd = { role: "ai", text: cmdOut };
         thread.messages.push(aiCmd);
         saveThreads();
         appendMessageNode(aiCmd);
-        if (autoVoice) speakOut(cmdOut, true);
+        updateLiveLog("Nexus: " + cmdOut);
+        if (autoVoice) speakOut(cmdOut);
         return;
       }
 
       const aiNode = appendMessageNode({ role: "ai", text: "Thinking..." });
+      updateLiveLog("Nexus vichar karat aahe...");
+
       try {
-        const reply = await fetchAIResponse(thread.messages.slice(0, -1), text, imgObj);
+        const reply = await fetchAIResponse(thread.messages.slice(0, -1), text, activeFrame, audioObj);
         aiNode.textContent = reply;
         thread.messages.push({ role: "ai", text: reply });
         saveThreads();
-        if (autoVoice) speakOut(reply, true);
+        updateLiveLog("Nexus: " + reply);
+        if (autoVoice) speakOut(reply);
       } catch (err) {
         const errText = "API error: " + err.message;
         aiNode.textContent = errText;
         thread.messages.push({ role: "ai", text: errText });
         saveThreads();
+        updateLiveLog(errText);
       }
     }
 
-    /* Voice & Live Talk */
-    function speakOut(text, loopNext = false) {
-      if (!("speechSynthesis" in window)) {
-        if (loopNext && isLiveOn) setTimeout(() => { if (isLiveOn) startLiveListen(); }, 500);
+    function captureVisionFrame() {
+      const video = document.getElementById("visionVideo");
+      if (!visionStream || !video || video.readyState < 2) return null;
+      try {
+        const canvas = document.getElementById("visionCanvas");
+        const w = Math.min(960, video.videoWidth || 640);
+        const h = Math.round(w * ((video.videoHeight || 480) / (video.videoWidth || 640)));
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(video, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+        return { mimeType: "image/jpeg", base64: dataUrl.split(",")[1], dataUrl };
+      } catch (_) { return null; }
+    }
+
+    function stopVisionStream() {
+      if (visionStream) {
+        try { visionStream.getTracks().forEach(t => t.stop()); } catch (_) {}
+        visionStream = null;
+      }
+      const video = document.getElementById("visionVideo");
+      if (video) video.srcObject = null;
+      document.getElementById("visionPreviewBox").classList.remove("active");
+    }
+
+    async function startScreenShare() {
+      stopVisionStream();
+      if (navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) {
+        try {
+          visionStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+          const video = document.getElementById("visionVideo");
+          video.srcObject = visionStream;
+          document.getElementById("visionStreamTag").textContent = "Live Screen Share Active";
+          document.getElementById("visionPreviewBox").classList.add("active");
+          updateLiveLog("Screen Share suru zale! Ata bola kinva prashna vichara.");
+          visionStream.getVideoTracks()[0].onended = () => stopVisionStream();
+          return;
+        } catch (_) {
+          updateLiveLog("WebView screen share block aslyamule Screenshot Picker ughadat aahe...");
+        }
+      } else {
+        updateLiveLog("Screenshot nivadun prashna vichara:");
+      }
+      setTimeout(() => document.getElementById("fileInput").click(), 350);
+    }
+
+    async function startLiveCamera() {
+      stopVisionStream();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        updateLiveLog("Camera unavailable. Pick Screenshot vapra.");
         return;
       }
       try {
+        visionStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+        const video = document.getElementById("visionVideo");
+        video.srcObject = visionStream;
+        document.getElementById("visionStreamTag").textContent = "Live Camera Active";
+        document.getElementById("visionPreviewBox").classList.add("active");
+        updateLiveLog("Live Camera suru zale! Samorche dakhvun bola kinva vichara.");
+      } catch (err) {
+        updateLiveLog("Camera error: " + err.message + ". Pick Screenshot vapra.");
+      }
+    }
+
+    function updateLiveLog(msg) {
+      const box = document.getElementById("liveLogBox");
+      if (box) box.textContent = msg;
+    }
+
+    function speakOut(text) {
+      if (!("speechSynthesis" in window)) return;
+      try {
         window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
+        const clean = text.replace(/[*#_`]/g, "");
+        const u = new SpeechSynthesisUtterance(clean);
         const l = LANGS[langIndex];
         u.lang = l === "HI" ? "hi-IN" : l === "EN" ? "en-US" : "mr-IN";
-        let doneFlag = false;
-        const finish = () => {
-          if (doneFlag) return;
-          doneFlag = true;
-          if (loopNext && isLiveOn) setTimeout(() => { if (isLiveOn) startLiveListen(); }, 400);
-        };
-        u.onend = finish;
-        u.onerror = finish;
         window.speechSynthesis.speak(u);
-        setTimeout(finish, Math.min(12000, Math.max(2500, text.length * 70)));
       } catch (_) {}
     }
 
-    function toggleLiveModalOrb() {
-      isLiveOn = !isLiveOn;
+    function stopAllVoiceCapture() {
+      isLiveOn = false;
       const orb = document.getElementById("btnLiveOrb");
       const lbl = document.getElementById("liveStateLabel");
-      const fb = document.getElementById("liveTextFallback");
-
-      if (isLiveOn) {
-        orb.classList.add("active");
-        orb.textContent = "LISTENING";
-        lbl.textContent = "Aikat aahe... bola!";
-        startLiveListen();
-      } else {
-        orb.classList.remove("active");
-        orb.textContent = "TAP TO TALK";
-        lbl.textContent = "Ready";
-        fb.style.display = "none";
-        try { if (speechRec) speechRec.stop(); } catch (_) {}
-        try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (_) {}
+      orb.classList.remove("active");
+      orb.textContent = "TAP TO TALK";
+      lbl.textContent = "Ready — Direct Ready to Use";
+      try { if (speechRec) speechRec.stop(); } catch (_) {}
+      speechRec = null;
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        try { mediaRecorder.stop(); } catch (_) {}
+      }
+      if (micStream) {
+        try { micStream.getTracks().forEach(t => t.stop()); } catch (_) {}
+        micStream = null;
       }
     }
 
-    function startLiveListen() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    async function toggleLiveModalOrb() {
+      const orb = document.getElementById("btnLiveOrb");
       const lbl = document.getElementById("liveStateLabel");
-      const fb = document.getElementById("liveTextFallback");
 
-      if (!SR) {
-        lbl.textContent = "Direct mic block aahe — khali type karun Talk kara:";
-        fb.style.display = "flex";
+      if (isLiveOn && mediaRecorder && mediaRecorder.state === "recording") {
+        lbl.textContent = "Aawaj pathvat aahe...";
+        orb.classList.remove("active");
+        orb.textContent = "SENDING...";
+        isLiveOn = false;
+        mediaRecorder.stop();
         return;
       }
 
+      if (isLiveOn) {
+        stopAllVoiceCapture();
+        return;
+      }
+
+      isLiveOn = true;
+      orb.classList.add("active");
+      orb.textContent = "LISTENING";
+      lbl.textContent = "Aikat aahe... Bola ani zalyavar punha tap kara!";
+
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SR) {
+        try {
+          speechRec = new SR();
+          const l = LANGS[langIndex];
+          speechRec.lang = l === "HI" ? "hi-IN" : l === "EN" ? "en-US" : "mr-IN";
+          speechRec.interimResults = false;
+          speechRec.maxAlternatives = 1;
+          speechRec.onresult = async (ev) => {
+            const spoken = ev.results[0][0].transcript;
+            stopAllVoiceCapture();
+            updateLiveLog("Tumhi: " + spoken);
+            await sendTurn(spoken, null, true, null);
+          };
+          speechRec.onerror = () => {
+            speechRec = null;
+            if (isLiveOn) startMicAudioRecorder();
+          };
+          speechRec.onend = () => {
+            if (isLiveOn && speechRec) stopAllVoiceCapture();
+          };
+          speechRec.start();
+          return;
+        } catch (_) { speechRec = null; }
+      }
+
+      await startMicAudioRecorder();
+    }
+
+    async function startMicAudioRecorder() {
+      const orb = document.getElementById("btnLiveOrb");
+      const lbl = document.getElementById("liveStateLabel");
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+        isLiveOn = false;
+        orb.classList.remove("active");
+        orb.textContent = "TAP TO TALK";
+        lbl.textContent = "Mic block — khali box madhe type karun 'Ask & Speak' daba!";
+        document.getElementById("liveQuickInput").focus();
+        return;
+      }
       try {
-        speechRec = new SR();
-        const l = LANGS[langIndex];
-        speechRec.lang = l === "HI" ? "hi-IN" : l === "EN" ? "en-US" : "mr-IN";
-        speechRec.onresult = async (ev) => {
-          const spoken = ev.results[0][0].transcript;
-          lbl.textContent = "Tumhi: " + spoken;
-          await sendTurn(spoken, null, true);
-        };
-        speechRec.onerror = () => {
-          if (isLiveOn) {
-            lbl.textContent = "Mic block/unavailable — khali type karun Talk kara:";
-            fb.style.display = "flex";
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        const mime = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "audio/mp4";
+        mediaRecorder = new MediaRecorder(micStream, { mimeType: mime });
+        mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
+        mediaRecorder.onstop = async () => {
+          if (micStream) {
+            try { micStream.getTracks().forEach(t => t.stop()); } catch (_) {}
+            micStream = null;
           }
+          orb.classList.remove("active");
+          orb.textContent = "TAP TO TALK";
+          lbl.textContent = "Ready — Direct Ready to Use";
+          if (!audioChunks.length) return;
+          const blob = new Blob(audioChunks, { type: mime });
+          const reader = new FileReader();
+          reader.onloadend = async () => {
+            const base64 = reader.result.split(",")[1];
+            await sendTurn("", null, true, { mimeType: mime, base64 });
+          };
+          reader.readAsDataURL(blob);
         };
-        speechRec.start();
-      } catch (_) {
-        lbl.textContent = "Khali type karun Talk kara:";
-        fb.style.display = "flex";
+        mediaRecorder.start();
+        lbl.textContent = "Recording... Bolun zalyavar gol button punha daba!";
+      } catch (err) {
+        isLiveOn = false;
+        orb.classList.remove("active");
+        orb.textContent = "TAP TO TALK";
+        lbl.textContent = "Mic permission nahi — khali type karun 'Ask & Speak' daba!";
+        updateLiveLog("Mic error: " + err.message);
       }
     }
 
     function renderSavedItems() {
       const box = document.getElementById("savedContainer");
-      if (!savedList.length) {
-        box.textContent = "Ajun kahi save kelele nahiye.";
-        return;
-      }
+      if (!savedList.length) { box.textContent = "Ajun kahi save kelele nahiye."; return; }
       box.innerHTML = "";
       savedList.forEach((it, idx) => {
         const div = document.createElement("div");
@@ -1259,7 +1042,6 @@
       });
     }
 
-    /* Bind All Events */
     function bindAll() {
       tap(document.getElementById("btnOpenDrawer"), openDrawer);
       tap(document.getElementById("drawerBackdrop"), closeDrawer);
@@ -1271,6 +1053,12 @@
       tap(document.getElementById("btnOpenVoiceModal"), () => openModal("modalLive"));
       tap(document.getElementById("btnOpenSavedDrawer"), () => openModal("modalSaved"));
       tap(document.getElementById("btnOpenSettingsDrawer"), () => openModal("modalSettings"));
+
+      tap(document.getElementById("btnCloseLiveModal"), () => {
+        stopAllVoiceCapture();
+        stopVisionStream();
+        closeModal("modalLive");
+      });
 
       document.querySelectorAll("[data-close]").forEach(btn => {
         tap(btn, () => closeModal(btn.getAttribute("data-close")));
@@ -1303,7 +1091,6 @@
         }
       });
 
-      // Composer Send & Attachment
       const promptBox = document.getElementById("promptBox");
       promptBox.addEventListener("input", () => {
         promptBox.style.height = "38px";
@@ -1318,14 +1105,11 @@
         promptBox.style.height = "38px";
         attachedImg = null;
         document.getElementById("attachStrip").style.display = "none";
-        sendTurn(text, img, false);
+        sendTurn(text, img, false, null);
       });
 
       tap(document.getElementById("btnAttachPhoto"), () => document.getElementById("fileInput").click());
-      tap(document.getElementById("btnLiveScreenshot"), () => {
-        closeModal("modalLive");
-        document.getElementById("fileInput").click();
-      });
+      tap(document.getElementById("btnLiveScreenshot"), () => document.getElementById("fileInput").click());
       tap(document.getElementById("btnClearAttach"), () => {
         attachedImg = null;
         document.getElementById("attachStrip").style.display = "none";
@@ -1339,72 +1123,68 @@
           attachedImg = { mimeType: f.type || "image/jpeg", base64: r.result.split(",")[1], dataUrl: r.result };
           document.getElementById("attachName").textContent = "Attached: " + f.name;
           document.getElementById("attachStrip").style.display = "flex";
+          updateLiveLog("Screenshot/Photo attach zala! Ata prashna vichara.");
         };
         r.readAsDataURL(f);
         e.target.value = "";
       });
 
-      // Live Talk Modal
       tap(document.getElementById("btnLiveOrb"), toggleLiveModalOrb);
+      tap(document.getElementById("btnStartScreenShare"), startScreenShare);
+      tap(document.getElementById("btnStartLiveCam"), startLiveCamera);
+      tap(document.getElementById("btnStopVisionStream"), stopVisionStream);
       tap(document.getElementById("btnStopAudio"), () => {
         try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (_) {}
       });
-      tap(document.getElementById("btnLiveFallbackSend"), async () => {
-        const inp = document.getElementById("liveFallbackInput");
+
+      tap(document.getElementById("btnLiveQuickSend"), async () => {
+        const inp = document.getElementById("liveQuickInput");
         const q = inp.value.trim();
-        if (!q) return;
+        const img = attachedImg;
+        if (!q && !img) return;
         inp.value = "";
-        closeModal("modalLive");
-        await sendTurn(q, null, true);
+        attachedImg = null;
+        document.getElementById("attachStrip").style.display = "none";
+        await sendTurn(q || "Ya screen/screenshot madhe kay disat aahe te sanga.", img, true, null);
       });
 
-      // Settings Actions
       tap(document.getElementById("btnSaveKey"), () => {
         const k = document.getElementById("settingsKeyInput").value.trim();
         if (!k) return;
         localStorage.setItem(DB.KEY, enc(k));
         updateHeaderIndicators();
-        document.getElementById("keyFeedback").textContent = "Encrypted API Key save zali!";
+        document.getElementById("keyFeedback").textContent = "Custom API Key save zali!";
       });
-
       tap(document.getElementById("btnDeleteKey"), () => {
         localStorage.removeItem(DB.KEY);
         document.getElementById("settingsKeyInput").value = "";
         updateHeaderIndicators();
-        document.getElementById("keyFeedback").textContent = "API Key remove keli.";
+        document.getElementById("keyFeedback").textContent = "Built-in Public Key punha active zali.";
       });
-
       tap(document.getElementById("btnSaveUser"), () => {
         const name = document.getElementById("settingsNameInput").value.trim();
         const style = document.getElementById("settingsStyleInput").value.trim();
         localStorage.setItem(DB.USER, JSON.stringify({ name, style }));
         alert("Profile save zali!");
       });
-
       tap(document.getElementById("btnSetPin"), () => {
         const p = document.getElementById("settingsPinInput").value.trim();
-        if (p.length < 4) {
-          document.getElementById("pinFeedback").textContent = "Kiman 4 anki PIN taka.";
-          return;
-        }
+        if (p.length < 4) { document.getElementById("pinFeedback").textContent = "Kiman 4 anki PIN taka."; return; }
         localStorage.setItem(DB.PIN, hashStr(p));
         document.getElementById("settingsPinInput").value = "";
         document.getElementById("pinFeedback").textContent = "Security PIN save zala!";
       });
-
       tap(document.getElementById("btnClearPin"), () => {
         localStorage.removeItem(DB.PIN);
         document.getElementById("pinFeedback").textContent = "Security PIN band kela.";
       });
-
       tap(document.getElementById("btnBackupJson"), () => {
-        const blob = new Blob([JSON.stringify({ app: "Nexus AI", threads, savedList }, null, 2)], { type: "application/json" });
+        const blob = new Blob([JSON.stringify({ app: "Nexus AI Ready", threads, savedList }, null, 2)], { type: "application/json" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
-        a.download = "nexus-ai-backup.json";
+        a.download = "nexus-ai-ready-backup.json";
         a.click();
       });
-
       tap(document.getElementById("btnResetEverything"), () => {
         if (!confirm("Sagla local data delete karaycha ka?")) return;
         Object.values(DB).forEach(k => localStorage.removeItem(k));
