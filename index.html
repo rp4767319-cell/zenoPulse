@@ -2,59 +2,82 @@
 <html lang="mr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nexus — Secure Smart AI Assistant</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nexus — Touch Smart AI</title>
   <style>
     :root {
       --bg: #040c1d;
       --bg-grad: linear-gradient(160deg, #040c1d 0%, #091936 55%, #061229 100%);
       --panel: #0b1d3f;
-      --card: rgba(16, 38, 82, 0.85);
+      --card: rgba(16, 38, 82, 0.9);
       --card-solid: #102652;
       --blue: #2563eb;
       --blue-glow: rgba(37, 99, 235, 0.45);
       --gold: #facc15;
-      --gold-soft: rgba(250, 204, 21, 0.14);
+      --gold-soft: rgba(250, 204, 21, 0.16);
       --green: #22c55e;
       --red: #ef4444;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --line: rgba(255, 255, 255, 0.11);
+      --line: rgba(255, 255, 255, 0.13);
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
-    body {
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
       margin: 0;
+      padding: 0;
+      height: 100%;
       background: var(--bg-grad);
       color: var(--text);
-      min-height: 100vh;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+    body {
       display: flex;
       flex-direction: column;
     }
 
+    /* Touch Feedback */
+    button, .chip, .nav-btn, .mini-btn, .icon-btn, .mic-btn, .send-btn {
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+    button:active, .chip:active, .nav-btn:active, .mini-btn:active {
+      transform: scale(0.95);
+      opacity: 0.88;
+    }
+
     /* Security PIN Lock Overlay */
     #lockOverlay {
-      position: fixed; inset: 0; background: rgba(3, 8, 20, 0.96);
+      position: fixed; inset: 0; background: rgba(3, 8, 20, 0.97);
       backdrop-filter: blur(10px); z-index: 9999;
       display: none; flex-direction: column; align-items: center; justify-content: center;
       padding: 20px; text-align: center;
     }
     .lock-box {
-      background: var(--panel); border: 1px solid rgba(250, 204, 21, 0.3);
-      border-radius: 20px; padding: 26px 22px; width: 100%; max-width: 340px;
-      display: flex; flex-direction: column; gap: 13px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      background: var(--panel); border: 1px solid rgba(250, 204, 21, 0.35);
+      border-radius: 22px; padding: 26px 22px; width: 100%; max-width: 340px;
+      display: flex; flex-direction: column; gap: 14px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.65);
     }
 
     /* Top Header & Branding */
     .topbar {
-      background: rgba(6, 17, 38, 0.95); padding: 10px 16px;
+      background: rgba(6, 17, 38, 0.96); padding: 10px 16px;
       border-bottom: 1px solid var(--line);
       display: flex; justify-content: space-between; align-items: center;
+      flex-shrink: 0;
     }
     .brand-row {
       background: linear-gradient(90deg, #0b1e42 0%, #112b5e 100%);
-      padding: 12px 16px; border-bottom: 1px solid var(--line);
-      display: flex; align-items: center; gap: 12px;
+      padding: 11px 14px; border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; gap: 11px;
+      flex-shrink: 0;
     }
     .nexus-logo {
       width: 40px; height: 40px; border-radius: 12px;
@@ -65,46 +88,87 @@
     .pill {
       background: rgba(37, 99, 235, 0.28); color: #bfdbfe;
       border: 1px solid rgba(96, 165, 250, 0.35);
-      font-size: 0.66rem; padding: 2px 8px; border-radius: 999px; font-weight: 700;
+      font-size: 0.65rem; padding: 2px 8px; border-radius: 999px; font-weight: 700;
     }
     .secure-pill {
       background: rgba(34, 197, 94, 0.16); color: #86efac;
       border: 1px solid rgba(34, 197, 94, 0.38);
-      font-size: 0.66rem; padding: 2px 8px; border-radius: 999px; font-weight: 700;
+      font-size: 0.65rem; padding: 2px 8px; border-radius: 999px; font-weight: 700;
     }
     .lang-btn {
       margin-left: auto; background: #132f66; color: var(--gold);
-      border: 1px solid rgba(250, 204, 21, 0.4); border-radius: 10px;
-      padding: 6px 11px; font-size: 0.78rem; font-weight: 800; cursor: pointer;
+      border: 1px solid rgba(250, 204, 21, 0.45); border-radius: 12px;
+      padding: 8px 13px; font-size: 0.8rem; font-weight: 800; min-height: 38px;
     }
 
     /* Tab Views */
-    .view { display: none; flex: 1; overflow-y: auto; padding: 14px; }
-    .view.active { display: flex; flex-direction: column; gap: 12px; }
+    .view {
+      display: none;
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px 14px;
+    }
+    .view.active {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
 
-    /* Chat-Specific Top Toolbar (Visible ONLY on Chat tab) */
+    /* Touch Quick Actions Bar (Chat Tab) */
     .chat-tools-bar {
-      display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px;
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px;
       border-bottom: 1px solid var(--line); flex-shrink: 0;
     }
     .chip {
       background: var(--card-solid); color: #e2e8f0; border: 1px solid var(--line);
-      border-radius: 999px; padding: 6px 11px; font-size: 0.74rem;
-      white-space: nowrap; cursor: pointer; transition: 0.15s;
+      border-radius: 999px; padding: 9px 14px; font-size: 0.78rem;
+      white-space: nowrap; min-height: 36px; display: inline-flex; align-items: center;
     }
-    .chip:hover { border-color: var(--gold); }
-    .chip.gold { background: var(--gold-soft); border-color: rgba(250, 204, 21, 0.45); color: var(--gold); font-weight: 600; }
+    .chip.gold {
+      background: var(--gold-soft); border-color: rgba(250, 204, 21, 0.5);
+      color: var(--gold); font-weight: 700;
+    }
+
+    /* One-Tap Touch Prompts */
+    .touch-prompts {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .tap-card {
+      background: rgba(19, 45, 96, 0.85);
+      border: 1px solid rgba(250, 204, 21, 0.22);
+      border-radius: 12px;
+      padding: 10px 11px;
+      text-align: left;
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .tap-card span { color: var(--gold); font-weight: 800; }
 
     /* Chat Feed */
     #chatFeed {
-      flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 2px;
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-right: 2px;
     }
     .bubble {
       background: var(--card); border: 1px solid var(--line);
       border-radius: 16px; border-bottom-left-radius: 4px;
-      padding: 12px 14px; max-width: 88%; line-height: 1.5;
+      padding: 12px 14px; max-width: 89%; line-height: 1.5;
       white-space: pre-wrap; word-break: break-word;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
     }
     .bubble.user {
       background: linear-gradient(135deg, #2563eb, #1d4ed8);
@@ -116,110 +180,122 @@
       border: 1px solid rgba(255,255,255,0.22);
     }
     .meta {
-      display: flex; align-items: center; gap: 8px; margin-top: 8px;
+      display: flex; align-items: center; gap: 8px; margin-top: 9px;
       font-size: 0.72rem; color: var(--muted); flex-wrap: wrap;
     }
     .mini-btn {
-      background: #1b3d7d; color: #fff; border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 6px; padding: 4px 9px; font-size: 0.72rem; cursor: pointer;
+      background: #1b3d7d; color: #fff; border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 8px; padding: 7px 12px; font-size: 0.76rem; font-weight: 700; min-height: 34px;
     }
 
-    /* Chat-Specific Bottom Composer (Visible ONLY on Chat tab) */
+    /* Chat Bottom Composer */
     #chatComposerWrap {
       background: #061229; border-top: 1px solid var(--line);
-      display: flex; flex-direction: column;
+      display: flex; flex-direction: column; flex-shrink: 0;
     }
     #attachBar {
       display: none; background: #0d234d; border-bottom: 1px solid var(--line);
-      padding: 7px 14px; font-size: 0.78rem; color: var(--gold);
+      padding: 8px 14px; font-size: 0.8rem; color: var(--gold);
       align-items: center; justify-content: space-between;
     }
     .composer {
-      padding: 10px 12px; display: flex; gap: 8px; align-items: center;
+      padding: 10px 10px; display: flex; gap: 8px; align-items: center;
     }
     .composer input {
       flex: 1; background: var(--card-solid); color: var(--text);
-      border: 1px solid var(--line); border-radius: 14px; padding: 11px 14px; font-size: 0.94rem;
+      border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
+      font-size: 0.95rem; min-height: 46px;
     }
     .icon-btn {
-      width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line);
-      background: var(--card-solid); color: var(--gold); font-weight: 800; font-size: 1.1rem;
-      cursor: pointer; flex-shrink: 0;
+      width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line);
+      background: var(--card-solid); color: var(--gold); font-weight: 900; font-size: 1.2rem;
+      flex-shrink: 0;
     }
     .mic-btn {
-      width: 42px; height: 42px; border-radius: 50%; border: none;
-      background: var(--gold); color: #040c1d; font-weight: 800; font-size: 0.78rem;
-      cursor: pointer; flex-shrink: 0; box-shadow: 0 3px 10px rgba(250, 204, 21, 0.3);
+      width: 46px; height: 46px; border-radius: 50%; border: none;
+      background: var(--gold); color: #040c1d; font-weight: 900; font-size: 0.8rem;
+      flex-shrink: 0; box-shadow: 0 3px 10px rgba(250, 204, 21, 0.35);
     }
     .send-btn {
-      width: 42px; height: 42px; border-radius: 50%; border: none;
-      background: var(--blue); color: #fff; font-weight: 800; font-size: 1rem;
-      cursor: pointer; flex-shrink: 0; box-shadow: 0 3px 10px var(--blue-glow);
+      width: 46px; height: 46px; border-radius: 50%; border: none;
+      background: var(--blue); color: #fff; font-weight: 900; font-size: 1.1rem;
+      flex-shrink: 0; box-shadow: 0 3px 10px var(--blue-glow);
     }
 
     /* Cards & Settings Elements */
     .card {
       background: var(--card); border: 1px solid var(--line);
-      border-radius: 14px; padding: 15px; display: flex; flex-direction: column; gap: 11px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      border-radius: 16px; padding: 15px; display: flex; flex-direction: column; gap: 12px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
     }
     .section-title {
-      color: var(--gold); font-size: 0.96rem; font-weight: 700;
+      color: var(--gold); font-size: 0.98rem; font-weight: 800;
       display: flex; align-items: center; justify-content: space-between;
     }
     input[type="text"], input[type="password"], select {
       width: 100%; background: #050e21; color: var(--text);
-      border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 0.9rem;
+      border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+      font-size: 0.94rem; min-height: 46px;
     }
     .btn-primary {
       background: linear-gradient(135deg, #facc15, #eab308); color: #040c1d;
-      border: none; border-radius: 10px; padding: 10px 14px; font-weight: 800; cursor: pointer;
+      border: none; border-radius: 12px; padding: 12px 16px; font-weight: 800;
+      font-size: 0.9rem; min-height: 46px;
     }
     .btn-blue {
       background: var(--blue); color: #fff; border: none;
-      border-radius: 10px; padding: 10px 14px; font-weight: 700; cursor: pointer;
+      border-radius: 12px; padding: 12px 16px; font-weight: 700;
+      font-size: 0.9rem; min-height: 46px;
     }
     .btn-danger {
-      background: rgba(239, 68, 68, 0.18); color: #fca5a5;
+      background: rgba(239, 68, 68, 0.2); color: #fca5a5;
       border: 1px solid rgba(239, 68, 68, 0.45);
-      border-radius: 10px; padding: 9px 12px; font-weight: 700; cursor: pointer;
+      border-radius: 12px; padding: 11px 14px; font-weight: 700; min-height: 44px;
     }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .row { display: flex; gap: 9px; flex-wrap: wrap; }
     .perm-row {
       display: flex; align-items: center; justify-content: space-between;
-      background: rgba(5, 14, 33, 0.65); border: 1px solid var(--line);
-      border-radius: 10px; padding: 10px 12px; font-size: 0.84rem;
+      background: rgba(5, 14, 33, 0.7); border: 1px solid var(--line);
+      border-radius: 12px; padding: 11px 12px; font-size: 0.84rem;
     }
     .badge-ok { color: #86efac; font-weight: 700; font-size: 0.76rem; }
     .badge-warn { color: #fde047; font-weight: 700; font-size: 0.76rem; }
 
-    /* Live Talk Orb */
+    /* Big Touch Live Talk Orb */
     .pulse {
-      width: 82px; height: 82px; border-radius: 50%; margin: 8px auto;
-      background: radial-gradient(circle, #facc15 10%, #2563eb 90%);
-      display: grid; place-items: center; color: #040c1d; font-weight: 900; font-size: 0.85rem;
+      width: 116px; height: 116px; border-radius: 50%; margin: 10px auto;
+      background: radial-gradient(circle, #facc15 12%, #2563eb 88%);
+      display: grid; place-items: center; color: #040c1d; font-weight: 900; font-size: 0.95rem;
+      box-shadow: 0 8px 25px rgba(37, 99, 235, 0.45);
+      border: 3px solid rgba(255, 255, 255, 0.25);
     }
     .pulse.live { animation: beat 1.2s infinite; }
     @keyframes beat {
-      0% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.6); }
-      70% { transform: scale(1.06); box-shadow: 0 0 0 18px rgba(250, 204, 21, 0); }
+      0% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.65); }
+      70% { transform: scale(1.06); box-shadow: 0 0 0 22px rgba(250, 204, 21, 0); }
       100% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(250, 204, 21, 0); }
     }
     video#screenPreview {
-      width: 100%; max-height: 180px; border-radius: 10px; background: #000; display: none;
+      width: 100%; max-height: 180px; border-radius: 12px; background: #000; display: none;
     }
 
-    /* Bottom Navigation */
+    /* Bottom Touch Navigation */
     .bottom-nav {
       background: #050f24; border-top: 1px solid var(--line);
-      display: grid; grid-template-columns: repeat(5, 1fr); padding: 7px 0;
+      display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px;
+      flex-shrink: 0;
     }
     .nav-btn {
       background: none; border: none; color: var(--muted);
-      font-size: 0.75rem; padding: 5px 2px; cursor: pointer; font-weight: 600;
+      font-size: 0.78rem; padding: 10px 2px; font-weight: 700; min-height: 46px;
+      border-radius: 10px;
     }
-    .nav-btn.active { color: var(--gold); font-weight: 800; }
-    .status-note { font-size: 0.8rem; color: var(--gold); }
+    .nav-btn.active {
+      color: var(--gold);
+      background: rgba(250, 204, 21, 0.12);
+      font-weight: 800;
+    }
+    .status-note { font-size: 0.82rem; color: var(--gold); }
   </style>
 </head>
 <body>
@@ -228,19 +304,19 @@
   <div id="lockOverlay">
     <div class="lock-box">
       <div class="nexus-logo" style="margin:0 auto;">N</div>
-      <strong style="color:var(--gold);font-size:1.1rem;">Nexus Security Lock</strong>
-      <p style="margin:0;font-size:0.82rem;color:var(--muted);">Nexus app unlock karanyasathi tumcha Security PIN taka.</p>
+      <strong style="color:var(--gold);font-size:1.12rem;">Nexus Security Lock</strong>
+      <p style="margin:0;font-size:0.84rem;color:var(--muted);">Nexus app unlock karanyasathi tumcha Security PIN taka.</p>
       <input id="unlockPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="PIN taka..." />
-      <button class="btn-primary" onclick="verifyPin()">Unlock Nexus</button>
-      <div id="lockErr" style="color:#fca5a5;font-size:0.78rem;"></div>
+      <button type="button" class="btn-primary" id="btnVerifyPin">Unlock Nexus</button>
+      <div id="lockErr" style="color:#fca5a5;font-size:0.8rem;"></div>
     </div>
   </div>
 
   <!-- Top Header -->
   <div class="topbar">
     <div style="display:flex;align-items:center;gap:8px;">
-      <strong style="letter-spacing:0.4px;">Nexus</strong>
-      <span class="secure-pill">ENCRYPTED &amp; SECURE</span>
+      <strong style="letter-spacing:0.4px;font-size:1rem;">Nexus</strong>
+      <span class="secure-pill">TOUCH &amp; SECURE</span>
     </div>
     <span id="apiBadge" class="status-note">Key Not Set</span>
   </div>
@@ -249,70 +325,78 @@
   <div class="brand-row">
     <div class="nexus-logo">N</div>
     <div>
-      <div style="font-weight:800;font-size:0.95rem;letter-spacing:0.3px;">NEXUS AI <span class="pill">PRO</span></div>
-      <div style="font-size:0.74rem;color:var(--muted);" id="subUserLine">Guest • Smart Chat, Live Talk &amp; Vision</div>
+      <div style="font-weight:800;font-size:0.96rem;letter-spacing:0.3px;">NEXUS AI <span class="pill">TOUCH PRO</span></div>
+      <div style="font-size:0.74rem;color:var(--muted);" id="subUserLine">Guest • Touch Chat, Live Talk &amp; Vision</div>
     </div>
-    <button class="lang-btn" id="langBtn" onclick="cycleLang()">MR</button>
+    <button type="button" class="lang-btn" id="langBtn">MR</button>
   </div>
 
   <!-- Hidden File & Canvas Inputs -->
-  <input id="imgPicker" type="file" accept="image/*" style="display:none" onchange="handleImageFile(event)" />
+  <input id="imgPicker" type="file" accept="image/*" style="display:none" />
   <canvas id="captureCanvas" style="display:none"></canvas>
 
-  <!-- ==================== TAB 1: CHAT (Dedicated Chat UI & Composer) ==================== -->
+  <!-- ==================== TAB 1: CHAT ==================== -->
   <section id="view-chat" class="view active">
     <div class="chat-tools-bar">
-      <button class="chip gold" onclick="document.getElementById('imgPicker').click()">+ Screenshot / Photo</button>
-      <button class="chip" onclick="quickFill('note ')">+ Quick Note</button>
-      <button class="chip" onclick="quickFill('timer 5')">Timer 5m</button>
-      <button class="chip" onclick="quickFill('search ')">Web Search</button>
-      <button class="chip" onclick="clearChatOnly()">Clear Chat</button>
+      <button type="button" class="chip gold" id="btnChatAttach">+ Screenshot</button>
+      <button type="button" class="chip" id="btnChatNote">+ Note</button>
+      <button type="button" class="chip" id="btnChatTimer">Timer 5m</button>
+      <button type="button" class="chip" id="btnChatSearch">Search</button>
+      <button type="button" class="chip" id="btnChatClear">Clear</button>
+    </div>
+
+    <!-- One-Tap Touch Prompts -->
+    <div class="touch-prompts">
+      <button type="button" class="tap-card" data-prompt="Aajcha ek chhan Marathi suvichar sanga.">Suvichar <span>&gt;</span></button>
+      <button type="button" class="tap-card" data-prompt="Abhyas ani focus vadhavanyasathi 3 sopya tips sanga.">Study Tips <span>&gt;</span></button>
+      <button type="button" class="tap-card" data-prompt="Maharashtra GK che 5 mahatvache prashna ani uttare dya.">GK Quiz <span>&gt;</span></button>
+      <button type="button" class="tap-card" data-prompt="English speaking sudharnyasathi rojchi practice sanga.">English <span>&gt;</span></button>
     </div>
 
     <div id="chatFeed"></div>
   </section>
 
-  <!-- Chat-Only Bottom Input Area -->
+  <!-- Chat Bottom Input Area -->
   <div id="chatComposerWrap">
     <div id="attachBar">
       <span id="attachLabel">Screenshot / Image attached</span>
-      <button class="mini-btn" onclick="clearAttachment()">Remove</button>
+      <button type="button" class="mini-btn" id="btnRemoveAttach">Remove</button>
     </div>
-    <form class="composer" onsubmit="handleSend(event)">
-      <button type="button" class="icon-btn" title="Attach Photo/Screenshot" onclick="document.getElementById('imgPicker').click()">+</button>
-      <input id="msgInput" type="text" placeholder="Nexus la vichara, 'note ...', 'timer 5'..." autocomplete="off" />
-      <button type="button" class="mic-btn" onclick="startSingleVoice()">Mic</button>
+    <form class="composer" id="chatForm">
+      <button type="button" class="icon-btn" id="btnPlusAttach" title="Attach Photo/Screenshot">+</button>
+      <input id="msgInput" type="text" placeholder="Nexus la vichara kinva varti tap kara..." autocomplete="off" />
+      <button type="button" class="mic-btn" id="btnSingleMic">Mic</button>
       <button type="submit" class="send-btn">&gt;</button>
     </form>
   </div>
 
   <!-- ==================== TAB 2: LIVE TALK & SCREEN SHARE ==================== -->
   <section id="view-live" class="view">
-    <div class="card" style="text-align:center;">
+    <div class="card" style="text-align:center;" id="liveTalkCard">
       <div class="section-title" style="justify-content:center;">Live Talk Assistance</div>
-      <p style="margin:0;color:var(--muted);font-size:0.83rem;">
-        Hands-free bolun samvad sadha. Tumhi bollyavar Nexus AI uttar deil, bolun aikavel ani punha tumche aiknyasathi tayar rahil.
+      <p style="margin:0;color:var(--muted);font-size:0.84rem;">
+        Khali dilelya gol <strong>TAP TO TALK</strong> button var touch kara ani bolun samvad sadha.
       </p>
-      <div id="liveOrb" class="pulse">READY</div>
-      <div id="liveStatusText" class="status-note">Live Talk band aahe.</div>
+      <button type="button" id="liveOrb" class="pulse">TAP TO TALK</button>
+      <div id="liveStatusText" class="status-note">Touch karun Live Talk suru kara.</div>
       <div class="row" style="justify-content:center;">
-        <button class="btn-primary" onclick="toggleLiveTalk()">Start / Stop Live Talk</button>
-        <button class="btn-blue" onclick="window.speechSynthesis && window.speechSynthesis.cancel()">Mute Voice</button>
+        <button type="button" class="btn-primary" id="btnToggleLive">Start / Stop Live Talk</button>
+        <button type="button" class="btn-blue" id="btnMuteVoice">Mute Voice</button>
       </div>
     </div>
 
     <div class="card">
       <div class="section-title">Screen Share &amp; Vision Assistance</div>
-      <p style="margin:0;color:var(--muted);font-size:0.82rem;">
-        Live screen share kara (supported browsers madhe) kinva mobile screen cha screenshot upload karun Nexus la vichara.
+      <p style="margin:0;color:var(--muted);font-size:0.83rem;">
+        Screen share kara kinva mobile screen cha screenshot touch karun upload kara.
       </p>
       <video id="screenPreview" autoplay muted playsinline></video>
       <div class="row">
-        <button class="btn-blue" onclick="triggerScreenShare()">Start Screen Share</button>
-        <button class="btn-primary" onclick="captureScreenFrame()">Capture Screen</button>
-        <button class="btn-danger" onclick="stopScreenShare()">Stop</button>
+        <button type="button" class="btn-blue" id="btnStartScreen">Start Screen Share</button>
+        <button type="button" class="btn-primary" id="btnCaptureScreen">Capture Screen</button>
+        <button type="button" class="btn-danger" id="btnStopScreen">Stop</button>
       </div>
-      <button class="chip gold" onclick="document.getElementById('imgPicker').click()">Gallery / Screenshot Nivda</button>
+      <button type="button" class="btn-primary" id="btnPickGallery">Gallery / Screenshot Nivda</button>
     </div>
   </section>
 
@@ -321,9 +405,9 @@
     <div class="card">
       <div class="section-title">
         <span>Saved Replies &amp; Notes</span>
-        <button class="mini-btn" onclick="exportBackup()">JSON Backup</button>
+        <button type="button" class="mini-btn" id="btnExportBackup">JSON Backup</button>
       </div>
-      <div id="savedList" style="font-size:0.88rem;color:var(--muted);">Ajun kahi save kelele nahiye.</div>
+      <div id="savedList" style="font-size:0.9rem;color:var(--muted);">Ajun kahi save kelele nahiye.</div>
     </div>
   </section>
 
@@ -331,53 +415,51 @@
   <section id="view-profile" class="view">
     <div class="card">
       <div class="section-title">User Profile &amp; Preferences</div>
-      <label style="font-size:0.8rem;color:var(--muted);">Tumche Naav</label>
+      <label style="font-size:0.82rem;color:var(--muted);">Tumche Naav</label>
       <input id="profileNameInput" type="text" placeholder="Tumche naav taka..." />
-      <label style="font-size:0.8rem;color:var(--muted);">Nexus AI Reply Style</label>
+      <label style="font-size:0.82rem;color:var(--muted);">Nexus AI Reply Style</label>
       <input id="profilePersonaInput" type="text" placeholder="Udaharan: Mitra sarkha, sopi Marathi" />
-      <button class="btn-primary" onclick="saveProfile()">Profile Save Kara</button>
+      <button type="button" class="btn-primary" id="btnSaveProfile">Profile Save Kara</button>
       <div id="profileMsg" class="status-note"></div>
     </div>
   </section>
 
-  <!-- ==================== TAB 5: SETTINGS (Dedicated Settings, Permissions & Security) ==================== -->
+  <!-- ==================== TAB 5: SETTINGS ==================== -->
   <section id="view-settings" class="view">
-    <!-- 1. Encrypted API Key Settings -->
     <div class="card">
       <div class="section-title">
         <span>1. AI Engine &amp; API Key (Encrypted)</span>
         <span class="secure-pill">AES-XOR LOCAL</span>
       </div>
-      <p style="margin:0;font-size:0.79rem;color:var(--muted);">
-        Tumchi API key encode/encrypt karun fakta tumchya phone madhech save keli jate.
+      <p style="margin:0;font-size:0.8rem;color:var(--muted);">
+        Tumchi API key encrypt karun fakta tumchya phone madhech save keli jate.
       </p>
       <input id="apiKeyField" type="password" placeholder="Tumchi AI API Key paste kara..." />
       <div class="row">
-        <button class="btn-primary" onclick="saveApiKey()">Encrypt &amp; Save Key</button>
-        <button class="btn-danger" onclick="clearApiKey()">Remove Key</button>
+        <button type="button" class="btn-primary" id="btnSaveApiKey">Encrypt &amp; Save Key</button>
+        <button type="button" class="btn-danger" id="btnClearApiKey">Remove Key</button>
       </div>
       <div id="settingsMsg" class="status-note"></div>
     </div>
 
-    <!-- 2. Device Permissions Manager -->
     <div class="card">
       <div class="section-title">
         <span>2. App Permissions Manager</span>
-        <button class="mini-btn" onclick="refreshPermissions()">Refresh</button>
+        <button type="button" class="mini-btn" id="btnRefreshPerm">Refresh</button>
       </div>
       <div class="perm-row">
         <div>
           <strong>Microphone (Voice &amp; Live Talk)</strong>
           <div id="permMicState" class="badge-warn">Status: Check kara</div>
         </div>
-        <button class="mini-btn" onclick="requestMicPermission()">Allow Mic</button>
+        <button type="button" class="mini-btn" id="btnReqMic">Allow Mic</button>
       </div>
       <div class="perm-row">
         <div>
           <strong>Screen Capture / Display</strong>
           <div id="permScreenState" class="badge-warn">Status: Ready</div>
         </div>
-        <button class="mini-btn" onclick="triggerScreenShare()">Test Share</button>
+        <button type="button" class="mini-btn" id="btnTestScreen">Test Share</button>
       </div>
       <div class="perm-row">
         <div>
@@ -388,33 +470,32 @@
       </div>
     </div>
 
-    <!-- 3. App Security & PIN Lock -->
     <div class="card">
       <div class="section-title">
         <span>3. Security PIN Lock &amp; Privacy</span>
-        <button class="mini-btn" onclick="lockNow()">Lock Now</button>
+        <button type="button" class="mini-btn" id="btnLockNow">Lock Now</button>
       </div>
       <input id="pinSetInput" type="password" inputmode="numeric" maxlength="6" placeholder="4-6 anki Security PIN set kara..." />
       <div class="row">
-        <button class="btn-blue" onclick="savePin()">Set / Update PIN</button>
-        <button class="btn-danger" onclick="removePin()">Disable PIN</button>
+        <button type="button" class="btn-blue" id="btnSavePin">Set / Update PIN</button>
+        <button type="button" class="btn-danger" id="btnRemovePin">Disable PIN</button>
       </div>
       <div id="pinMsg" class="status-note"></div>
       <hr style="border:none;border-top:1px solid var(--line);width:100%;" />
       <div class="row">
-        <button class="mini-btn" onclick="exportBackup()">Download Secure Backup</button>
-        <button class="btn-danger" onclick="wipeAllData()">Wipe All Nexus Data</button>
+        <button type="button" class="mini-btn" id="btnSettingsBackup">Download Backup</button>
+        <button type="button" class="btn-danger" id="btnWipeAll">Wipe All Nexus Data</button>
       </div>
     </div>
   </section>
 
-  <!-- Bottom Navigation -->
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="chat" onclick="switchTab('chat')">Chat</button>
-    <button class="nav-btn" data-tab="live" onclick="switchTab('live')">Live Talk</button>
-    <button class="nav-btn" data-tab="saved" onclick="switchTab('saved')">Saved</button>
-    <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')">Profile</button>
-    <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">Settings</button>
+  <!-- Bottom Touch Navigation -->
+  <nav class="bottom-nav" id="bottomNav">
+    <button type="button" class="nav-btn active" data-tab="chat">Chat</button>
+    <button type="button" class="nav-btn" data-tab="live">Live Talk</button>
+    <button type="button" class="nav-btn" data-tab="saved">Saved</button>
+    <button type="button" class="nav-btn" data-tab="profile">Profile</button>
+    <button type="button" class="nav-btn" data-tab="settings">Settings</button>
   </nav>
 
   <script>
@@ -438,15 +519,32 @@
     let screenStream = null;
     let liveTalkActive = false;
     let activeRecognition = null;
+    let livePromptInputEl = null;
 
     const DEFAULT_WELCOME = {
       role: "ai",
-      text: "Namaskar! Mi Nexus AI aahe. Type karun, mic dabun, kinva Live Talk / Screen Share vaprun prashna vichara.
-Commands: 'note ...', 'timer 5', 'search ...'.",
+      text: "Namaskar! Mi Nexus AI aahe. Varchya touch buttons var tap kara, type kara, kinva Live Talk vaprun prashna vichara.\nCommands: 'note ...', 'timer 5', 'search ...'.",
       time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
     };
 
-    /* Lightweight Local Obfuscation / Integrity Helpers */
+    /* Unified Touch + Click Binder (Prevents WebView 300ms delay / missed taps) */
+    function bindTap(el, handler) {
+      if (!el) return;
+      let touched = false;
+      el.addEventListener("touchend", (e) => {
+        touched = true;
+        e.preventDefault();
+        handler(e);
+      }, { passive: false });
+      el.addEventListener("click", (e) => {
+        if (touched) {
+          touched = false;
+          return;
+        }
+        handler(e);
+      });
+    }
+
     function encodeSecret(plain) {
       if (!plain) return "";
       let out = [];
@@ -483,14 +581,12 @@ Commands: 'note ...', 'timer 5', 'search ...'.",
     }
 
     function loadPersistentState() {
-      // Migrate old plain key if present
       const oldPlainKey = localStorage.getItem(STORAGE.KEY_OLD);
       if (oldPlainKey && !localStorage.getItem(STORAGE.KEY_ENC)) {
         localStorage.setItem(STORAGE.KEY_ENC, encodeSecret(oldPlainKey.trim()));
         localStorage.removeItem(STORAGE.KEY_OLD);
       }
 
-      // Migrate old plain PIN if present
       const oldPlainPin = localStorage.getItem(STORAGE.PIN_OLD);
       if (oldPlainPin && !localStorage.getItem(STORAGE.PIN_HASH)) {
         localStorage.setItem(STORAGE.PIN_HASH, hashPin(oldPlainPin.trim()));
@@ -513,7 +609,7 @@ Commands: 'note ...', 'timer 5', 'search ...'.",
         const prof = JSON.parse(localStorage.getItem(STORAGE.PROFILE) || "{}");
         if (prof.name) {
           document.getElementById("profileNameInput").value = prof.name;
-          document.getElementById("subUserLine").textContent = prof.name + " • Smart Chat, Live Talk & Vision";
+          document.getElementById("subUserLine").textContent = prof.name + " • Touch Chat, Live Talk & Vision";
         }
         if (prof.persona) {
           document.getElementById("profilePersonaInput").value = prof.persona;
@@ -580,7 +676,7 @@ Commands: 'note ...', 'timer 5', 'search ...'.",
       document.getElementById("pinMsg").textContent = "App PIN lock band kela aahe.";
     }
 
-    /* Permissions Manager */
+    /* Permissions */
     async function refreshPermissions() {
       const micEl = document.getElementById("permMicState");
       const scrEl = document.getElementById("permScreenState");
@@ -643,11 +739,11 @@ Commands: 'note ...', 'timer 5', 'search ...'.",
       const name = document.getElementById("profileNameInput").value.trim();
       const persona = document.getElementById("profilePersonaInput").value.trim();
       localStorage.setItem(STORAGE.PROFILE, JSON.stringify({ name, persona }));
-      document.getElementById("subUserLine").textContent = (name || "Guest") + " • Smart Chat, Live Talk & Vision";
+      document.getElementById("subUserLine").textContent = (name || "Guest") + " • Touch Chat, Live Talk & Vision";
       document.getElementById("profileMsg").textContent = "Profile save zali!";
     }
 
-    /* Tab Switching — Chat composer stays strictly on Chat tab */
+    /* Navigation & Language */
     function cycleLang() {
       langIdx = (langIdx + 1) % langs.length;
       localStorage.setItem(STORAGE.LANG, String(langIdx));
@@ -656,10 +752,13 @@ Commands: 'note ...', 'timer 5', 'search ...'.",
 
     function switchTab(tab) {
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-      document.getElementById("view-" + tab).classList.add("active");
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      const targetView = document.getElementById("view-" + tab);
+      if (targetView) targetView.classList.add("active");
 
-      // Show chat composer ONLY on Chat tab
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+
       document.getElementById("chatComposerWrap").style.display = (tab === "chat") ? "flex" : "none";
 
       if (tab === "settings") {
@@ -678,6 +777,10 @@ Commands: 'note ...', 'timer 5', 'search ...'.",
     }
 
     /* Image & Screen Share */
+    function openImagePicker() {
+      document.getElementById("imgPicker").click();
+    }
+
     function handleImageFile(e) {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -698,13 +801,13 @@ Commands: 'note ...', 'timer 5', 'search ...'.",
     function clearAttachment() {
       pendingImage = null;
       document.getElementById("attachBar").style.display = "none";
-      document.getElementById("msgInput").placeholder = "Nexus la vichara, 'note ...', 'timer 5'...";
+      document.getElementById("msgInput").placeholder = "Nexus la vichara kinva varti tap kara...";
     }
 
     async function triggerScreenShare() {
       switchTab("live");
       if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-        alert("Ya mobile WebView madhe direct live screen share supported nahi. 'Gallery / Screenshot Nivda' button vapra!");
+        alert("Ya mobile WebView madhe direct live screen share supported nahi. 'Gallery / Screenshot Nivda' button tap kara!");
         return;
       }
       try {
@@ -774,18 +877,20 @@ Commands: 'note ...', 'timer 5', 'search ...'.",
         meta.innerHTML = `<span>Nexus AI • ${msg.time || ""}</span>`;
 
         const bolBtn = document.createElement("button");
+        bolBtn.type = "button";
         bolBtn.className = "mini-btn";
         bolBtn.textContent = "Bol";
-        bolBtn.onclick = () => speakText(body.textContent);
+        bindTap(bolBtn, () => speakText(body.textContent));
 
         const saveBtn = document.createElement("button");
+        saveBtn.type = "button";
         saveBtn.className = "mini-btn";
         saveBtn.textContent = "Save";
-        saveBtn.onclick = () => {
+        bindTap(saveBtn, () => {
           savedItems.unshift({ type: "Reply", text: body.textContent, time: new Date().toLocaleString() });
           saveSavedState();
           saveBtn.textContent = "Saved";
-        };
+        });
 
         meta.appendChild(bolBtn);
         meta.appendChild(saveBtn);
@@ -803,18 +908,25 @@ Commands: 'note ...', 'timer 5', 'search ...'.",
         box.textContent = "Ajun kahi save kelele nahiye.";
         return;
       }
-      box.innerHTML = savedItems.map((it, idx) => `
-        <div style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.08);display:flex;justify-content:space-between;gap:8px;">
-          <div><strong style="color:var(--gold);">[${it.type}]</strong> ${it.text}</div>
-          <button class="mini-btn" onclick="deleteSaved(${idx})">X</button>
-        </div>
-      `).join("");
-    }
-
-    function deleteSaved(idx) {
-      savedItems.splice(idx, 1);
-      saveSavedState();
-      renderSaved();
+      box.innerHTML = "";
+      savedItems.forEach((it, idx) => {
+        const row = document.createElement("div");
+        row.style.cssText = "padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.1);display:flex;justify-content:space-between;align-items:center;gap:8px;";
+        const txt = document.createElement("div");
+        txt.innerHTML = `<strong style="color:var(--gold);">[${it.type}]</strong> ${it.text}`;
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "mini-btn";
+        delBtn.textContent = "X";
+        bindTap(delBtn, () => {
+          savedItems.splice(idx, 1);
+          saveSavedState();
+          renderSaved();
+        });
+        row.appendChild(txt);
+        row.appendChild(delBtn);
+        box.appendChild(row);
+      });
     }
 
     function exportBackup() {
@@ -956,7 +1068,7 @@ Commands: 'note ...', 'timer 5', 'search ...'.",
     }
 
     async function handleSend(e) {
-      e.preventDefault();
+      if (e) e.preventDefault();
       const input = document.getElementById("msgInput");
       const text = input.value.trim();
       const img = pendingImage;
@@ -968,77 +1080,213 @@ Commands: 'note ...', 'timer 5', 'search ...'.",
     }
 
     /* Voice & Live Talk Assistance */
+    function ensureLivePromptBox() {
+      if (livePromptInputEl) return livePromptInputEl;
+      const liveCard = document.getElementById("liveTalkCard");
+      if (!liveCard) return null;
+      const wrap = document.createElement("div");
+      wrap.id = "liveFallbackBox";
+      wrap.style.cssText = "display:none;flex-direction:column;gap:9px;margin-top:8px;text-align:left;";
+      const note = document.createElement("div");
+      note.style.cssText = "font-size:0.8rem;color:#fde047;";
+      note.textContent = "Mic auto-listen ya WebView madhe block aahe—ithe prashna taka ani Talk var touch kara:";
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.id = "liveSpeakTextInput";
+      inp.placeholder = "Udaharan: Mala aajcha ek chhan vichar sanga...";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn-primary";
+      btn.textContent = "Bolun Uttar Ghya (Talk)";
+      bindTap(btn, async () => {
+        const q = inp.value.trim();
+        if (!q) return;
+        inp.value = "";
+        document.getElementById("liveStatusText").textContent = "Tumhi: " + q;
+        await processUserTurn(q, null, true);
+      });
+      wrap.appendChild(note);
+      wrap.appendChild(inp);
+      wrap.appendChild(btn);
+      liveCard.appendChild(wrap);
+      livePromptInputEl = wrap;
+      return wrap;
+    }
+
     function speakText(text, continueLiveLoop = false) {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      const cur = langs[langIdx];
-      u.lang = cur === "HI" ? "hi-IN" : cur === "EN" ? "en-US" : "mr-IN";
-      u.onend = () => {
+      if (!("speechSynthesis" in window)) {
         if (continueLiveLoop && liveTalkActive) {
-          listenForLiveTalk();
+          setTimeout(() => { if (liveTalkActive) listenForLiveTalk(); }, 500);
         }
-      };
-      window.speechSynthesis.speak(u);
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        const cur = langs[langIdx];
+        u.lang = cur === "HI" ? "hi-IN" : cur === "EN" ? "en-US" : "mr-IN";
+        let finished = false;
+        const done = () => {
+          if (finished) return;
+          finished = true;
+          if (continueLiveLoop && liveTalkActive) {
+            setTimeout(() => { if (liveTalkActive) listenForLiveTalk(); }, 400);
+          }
+        };
+        u.onend = done;
+        u.onerror = done;
+        window.speechSynthesis.speak(u);
+        setTimeout(done, Math.min(12000, Math.max(2500, text.length * 70)));
+      } catch (_) {
+        if (continueLiveLoop && liveTalkActive) {
+          setTimeout(() => { if (liveTalkActive) listenForLiveTalk(); }, 500);
+        }
+      }
     }
 
     function startSingleVoice() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
-        alert("Ya browser/WebView madhe speech recognition support nahiye.");
+        switchTab("chat");
+        const inp = document.getElementById("msgInput");
+        inp.focus();
+        inp.placeholder = "Ya WebView madhe mic block aahe—ithe type karun send kara...";
         return;
       }
-      const rec = new SR();
-      const cur = langs[langIdx];
-      rec.lang = cur === "HI" ? "hi-IN" : cur === "EN" ? "en-US" : "mr-IN";
-      rec.onresult = (ev) => {
-        document.getElementById("msgInput").value = ev.results[0][0].transcript;
-      };
-      rec.start();
+      try {
+        const rec = new SR();
+        const cur = langs[langIdx];
+        rec.lang = cur === "HI" ? "hi-IN" : cur === "EN" ? "en-US" : "mr-IN";
+        rec.onresult = (ev) => {
+          document.getElementById("msgInput").value = ev.results[0][0].transcript;
+        };
+        rec.onerror = () => {
+          document.getElementById("msgInput").focus();
+        };
+        rec.start();
+      } catch (_) {
+        document.getElementById("msgInput").focus();
+      }
     }
 
     function toggleLiveTalk() {
       liveTalkActive = !liveTalkActive;
       const orb = document.getElementById("liveOrb");
       const status = document.getElementById("liveStatusText");
+      const fb = ensureLivePromptBox();
+
       if (liveTalkActive) {
         orb.classList.add("live");
         orb.textContent = "LIVE";
-        status.textContent = "Aikat aahe... bola!";
+        status.textContent = "Live Talk suru! Mic aikat aahe...";
         listenForLiveTalk();
       } else {
         orb.classList.remove("live");
-        orb.textContent = "READY";
-        status.textContent = "Live Talk band aahe.";
-        if (activeRecognition) activeRecognition.stop();
-        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        orb.textContent = "TAP TO TALK";
+        status.textContent = "Touch karun Live Talk suru kara.";
+        if (fb) fb.style.display = "none";
+        try { if (activeRecognition) activeRecognition.stop(); } catch (_) {}
+        try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (_) {}
       }
     }
 
     function listenForLiveTalk() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const status = document.getElementById("liveStatusText");
+      const fb = ensureLivePromptBox();
+
       if (!SR) {
-        liveTalkActive = false;
-        alert("Ya WebView madhe mic speech support nahiye.");
+        status.textContent = "Direct mic ya WebView madhe supported nahi—khali text takun Talk vapra.";
+        if (fb) fb.style.display = "flex";
         return;
       }
-      activeRecognition = new SR();
-      const cur = langs[langIdx];
-      activeRecognition.lang = cur === "HI" ? "hi-IN" : cur === "EN" ? "en-US" : "mr-IN";
-      activeRecognition.onresult = async (ev) => {
-        const spoken = ev.results[0][0].transcript;
-        document.getElementById("liveStatusText").textContent = "Tumhi mhanala: " + spoken;
-        await processUserTurn(spoken, null, true);
-      };
-      activeRecognition.onerror = () => {
-        if (liveTalkActive) {
-          document.getElementById("liveStatusText").textContent = "Punha aikanyacha prayatna karat aahe...";
-          setTimeout(() => { if (liveTalkActive) listenForLiveTalk(); }, 900);
-        }
-      };
-      activeRecognition.start();
+
+      try {
+        activeRecognition = new SR();
+        const cur = langs[langIdx];
+        activeRecognition.lang = cur === "HI" ? "hi-IN" : cur === "EN" ? "en-US" : "mr-IN";
+        activeRecognition.onstart = () => {
+          status.textContent = "Aikat aahe... bola!";
+        };
+        activeRecognition.onresult = async (ev) => {
+          const spoken = ev.results[0][0].transcript;
+          status.textContent = "Tumhi mhanala: " + spoken;
+          await processUserTurn(spoken, null, true);
+        };
+        activeRecognition.onerror = () => {
+          if (liveTalkActive) {
+            status.textContent = "Mic permission/support check kara kinva khali text takun Talk kara.";
+            if (fb) fb.style.display = "flex";
+          }
+        };
+        activeRecognition.start();
+      } catch (_) {
+        status.textContent = "Mic suru zala nahi—khali text takun Talk vapra.";
+        if (fb) fb.style.display = "flex";
+      }
     }
 
+    /* Bind all Touch + Click events cleanly */
+    function initTouchBindings() {
+      bindTap(document.getElementById("btnVerifyPin"), verifyPin);
+      bindTap(document.getElementById("langBtn"), cycleLang);
+
+      // Chat tools
+      bindTap(document.getElementById("btnChatAttach"), openImagePicker);
+      bindTap(document.getElementById("btnPlusAttach"), openImagePicker);
+      bindTap(document.getElementById("btnRemoveAttach"), clearAttachment);
+      bindTap(document.getElementById("btnChatNote"), () => quickFill("note "));
+      bindTap(document.getElementById("btnChatTimer"), () => quickFill("timer 5"));
+      bindTap(document.getElementById("btnChatSearch"), () => quickFill("search "));
+      bindTap(document.getElementById("btnChatClear"), clearChatOnly);
+      bindTap(document.getElementById("btnSingleMic"), startSingleVoice);
+
+      // One-tap prompt cards
+      document.querySelectorAll(".tap-card").forEach(card => {
+        bindTap(card, () => {
+          const prompt = card.getAttribute("data-prompt");
+          if (prompt) processUserTurn(prompt, null, false);
+        });
+      });
+
+      // Live Talk & Screen Share
+      bindTap(document.getElementById("liveOrb"), toggleLiveTalk);
+      bindTap(document.getElementById("btnToggleLive"), toggleLiveTalk);
+      bindTap(document.getElementById("btnMuteVoice"), () => {
+        try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (_) {}
+      });
+      bindTap(document.getElementById("btnStartScreen"), triggerScreenShare);
+      bindTap(document.getElementById("btnCaptureScreen"), captureScreenFrame);
+      bindTap(document.getElementById("btnStopScreen"), stopScreenShare);
+      bindTap(document.getElementById("btnPickGallery"), openImagePicker);
+
+      // Saved & Profile
+      bindTap(document.getElementById("btnExportBackup"), exportBackup);
+      bindTap(document.getElementById("btnSettingsBackup"), exportBackup);
+      bindTap(document.getElementById("btnSaveProfile"), saveProfile);
+
+      // Settings & Security
+      bindTap(document.getElementById("btnSaveApiKey"), saveApiKey);
+      bindTap(document.getElementById("btnClearApiKey"), clearApiKey);
+      bindTap(document.getElementById("btnRefreshPerm"), refreshPermissions);
+      bindTap(document.getElementById("btnReqMic"), requestMicPermission);
+      bindTap(document.getElementById("btnTestScreen"), triggerScreenShare);
+      bindTap(document.getElementById("btnLockNow"), lockNow);
+      bindTap(document.getElementById("btnSavePin"), savePin);
+      bindTap(document.getElementById("btnRemovePin"), removePin);
+      bindTap(document.getElementById("btnWipeAll"), wipeAllData);
+
+      // Bottom Nav Tabs
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        bindTap(btn, () => switchTab(btn.dataset.tab));
+      });
+
+      // Form & File inputs
+      document.getElementById("chatForm").addEventListener("submit", handleSend);
+      document.getElementById("imgPicker").addEventListener("change", handleImageFile);
+    }
+
+    initTouchBindings();
     loadPersistentState();
   </script>
 </body>
