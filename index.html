@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Nexus AI — Ready Public Edition</title>
+  <title>Nexus AI — Clean Audio Chat Edition</title>
   <style>
     :root {
       --bg: #030917;
@@ -68,10 +68,10 @@
       font-weight: 800; font-size: 0.9rem;
       display: flex; align-items: center; justify-content: space-between; min-height: 46px;
     }
-    .drawer-tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .drawer-tools { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .d-tool {
       background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-      color: var(--gold); font-size: 0.74rem; font-weight: 700; padding: 9px 4px; text-align: center;
+      color: var(--gold); font-size: 0.78rem; font-weight: 700; padding: 10px 6px; text-align: center;
     }
     .history-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); font-weight: 700; margin-top: 4px; }
     #threadList { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
@@ -126,12 +126,27 @@
       display: grid; place-items: center; flex-shrink: 0; margin-top: 2px;
     }
     .ai-body { flex: 1; min-width: 0; line-height: 1.62; font-size: 0.95rem; color: #f1f5f9; white-space: pre-wrap; word-break: break-word; }
-    .ai-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .ai-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
     .act-btn {
       background: var(--surface); border: 1px solid var(--border);
-      color: var(--muted); border-radius: 8px; padding: 5px 10px; font-size: 0.73rem; font-weight: 700;
+      color: var(--muted); border-radius: 8px; padding: 5px 10px; font-size: 0.74rem; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 5px;
     }
     .act-btn:active { color: var(--gold); }
+    .speaker-btn {
+      background: var(--gold-dim);
+      border: 1px solid rgba(250, 204, 21, 0.38);
+      color: var(--gold);
+    }
+    .speaker-btn.speaking {
+      background: var(--gold);
+      color: #030917;
+      animation: pulseSpeaker 1.1s infinite;
+    }
+    @keyframes pulseSpeaker {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.72; }
+    }
 
     /* ==================== COMPOSER BAR ==================== */
     .composer-dock { padding: 8px 12px 12px; background: linear-gradient(to top, var(--bg) 75%, transparent); flex-shrink: 0; }
@@ -153,13 +168,9 @@
     #promptBox {
       flex: 1; background: transparent; border: none; outline: none;
       color: var(--text); font-size: 0.96rem; line-height: 1.4;
-      max-height: 120px; min-height: 38px; padding: 8px 4px; resize: none;
+      max-height: 120px; min-height: 38px; padding: 8px 6px; resize: none;
     }
     #promptBox::placeholder { color: var(--muted); }
-    .voice-orb-btn {
-      width: 44px; height: 38px; border-radius: 19px; border: none;
-      background: var(--gold-dim); color: var(--gold); font-weight: 800; font-size: 0.74rem; flex-shrink: 0;
-    }
     .send-circle {
       width: 38px; height: 38px; border-radius: 50%; border: none;
       background: var(--gold); color: #030917; font-weight: 900; font-size: 1.05rem; flex-shrink: 0;
@@ -189,30 +200,6 @@
     .btn-blue { background: var(--blue); color: #fff; border: none; border-radius: 12px; padding: 11px 15px; font-weight: 700; min-height: 44px; }
     .btn-red { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); border-radius: 12px; padding: 10px 14px; font-weight: 700; min-height: 42px; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; }
-
-    .vision-preview-box {
-      width: 100%; background: #020612; border: 1px solid rgba(250, 204, 21, 0.3);
-      border-radius: 14px; overflow: hidden; display: none; flex-direction: column; align-items: center;
-    }
-    .vision-preview-box.active { display: flex; }
-    #visionVideo { width: 100%; max-height: 180px; object-fit: cover; background: #000; }
-    .live-ring {
-      width: 112px; height: 112px; border-radius: 50%; margin: 4px auto;
-      background: radial-gradient(circle, var(--gold) 12%, var(--blue) 88%);
-      color: #030917; font-weight: 900; font-size: 0.86rem;
-      display: grid; place-items: center; border: none; padding: 8px; text-align: center;
-    }
-    .live-ring.active { animation: pulseRing 1.2s infinite; }
-    @keyframes pulseRing {
-      0% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.65); }
-      70% { transform: scale(1.06); box-shadow: 0 0 0 22px rgba(250, 204, 21, 0); }
-      100% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(250, 204, 21, 0); }
-    }
-    .live-transcript-box {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px 12px; font-size: 0.83rem; color: #e2e8f0; text-align: left;
-      max-height: 110px; overflow-y: auto; line-height: 1.45;
-    }
 
     #lockScreen {
       position: fixed; inset: 0; background: #030917; z-index: 9999;
@@ -250,8 +237,7 @@
     </button>
 
     <div class="drawer-tools">
-      <button type="button" class="d-tool" id="btnOpenLiveDrawer">Live Talk</button>
-      <button type="button" class="d-tool" id="btnOpenSavedDrawer">Saved</button>
+      <button type="button" class="d-tool" id="btnOpenSavedDrawer">Saved Notes</button>
       <button type="button" class="d-tool" id="btnOpenSettingsDrawer">Settings</button>
     </div>
 
@@ -259,8 +245,8 @@
     <div id="threadList"></div>
 
     <div class="drawer-footer">
-      <button type="button" class="act-btn" style="flex:1;" id="btnCycleLangDrawer">Lang: MR</button>
-      <button type="button" class="act-btn" style="flex:1;" id="btnLockDrawer">Lock App</button>
+      <button type="button" class="act-btn" style="flex:1;justify-content:center;" id="btnCycleLangDrawer">Lang: MR</button>
+      <button type="button" class="act-btn" style="flex:1;justify-content:center;" id="btnLockDrawer">Lock App</button>
     </div>
   </aside>
 
@@ -278,9 +264,8 @@
   <!-- Chat Stream -->
   <main id="chatScroll"></main>
 
-  <!-- Hidden File & Canvas Inputs -->
+  <!-- Hidden File Input -->
   <input id="fileInput" type="file" accept="image/*" style="display:none" />
-  <canvas id="visionCanvas" style="display:none"></canvas>
 
   <!-- Composer -->
   <footer class="composer-dock">
@@ -291,49 +276,11 @@
     <div class="pill-input-box">
       <button type="button" class="round-tool" id="btnAttachPhoto" title="Photo / Screenshot">+</button>
       <textarea id="promptBox" rows="1" placeholder="Nexus la kahi pan vichara..."></textarea>
-      <button type="button" class="voice-orb-btn" id="btnOpenVoiceModal">Live</button>
       <button type="button" class="send-circle" id="btnSendPrompt">&#8593;</button>
     </div>
   </footer>
 
-  <!-- ==================== MODAL 1: LIVE TALK & SCREEN SHARE ==================== -->
-  <div class="modal-sheet" id="modalLive">
-    <div class="sheet-card" style="text-align:center;">
-      <div class="sheet-head">
-        <strong>Nexus Live Talk &amp; Screen Share</strong>
-        <button type="button" class="act-btn" id="btnCloseLiveModal">Close</button>
-      </div>
-
-      <div class="vision-preview-box" id="visionPreviewBox">
-        <video id="visionVideo" autoplay playsinline muted></video>
-        <div style="width:100%;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;background:#071226;font-size:0.75rem;color:var(--gold);">
-          <span id="visionStreamTag">Live Screen / Camera Active</span>
-          <button type="button" class="act-btn" id="btnStopVisionStream">Stop Video</button>
-        </div>
-      </div>
-
-      <button type="button" class="live-ring" id="btnLiveOrb">TAP TO TALK</button>
-      <div id="liveStateLabel" style="color:var(--gold);font-size:0.84rem;font-weight:700;">Ready — Direct Ready to Use</div>
-
-      <div class="live-transcript-box" id="liveLogBox">
-        Public Ready Edition active aahe. Gol button dabun bola kinva Share Screen / Live Camera / Screenshot vaprun prashna vichara.
-      </div>
-
-      <div style="display:flex;gap:6px;align-items:center;">
-        <input id="liveQuickInput" class="field" type="text" placeholder="Ithe type karun bolun uttar ghya..." style="flex:1;" />
-        <button type="button" class="btn-gold" id="btnLiveQuickSend" style="padding:0 14px;">Ask &amp; Speak</button>
-      </div>
-
-      <div class="row" style="justify-content:center;">
-        <button type="button" class="btn-blue" id="btnStartScreenShare">Share Screen</button>
-        <button type="button" class="btn-blue" id="btnStartLiveCam">Live Camera</button>
-        <button type="button" class="btn-gold" id="btnLiveScreenshot">Pick Screenshot</button>
-        <button type="button" class="btn-red" id="btnStopAudio">Mute</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 2: SAVED ITEMS ==================== -->
+  <!-- ==================== MODAL 1: SAVED ITEMS ==================== -->
   <div class="modal-sheet" id="modalSaved">
     <div class="sheet-card">
       <div class="sheet-head">
@@ -345,7 +292,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 3: SETTINGS ==================== -->
+  <!-- ==================== MODAL 2: SETTINGS ==================== -->
   <div class="modal-sheet" id="modalSettings">
     <div class="sheet-card">
       <div class="sheet-head">
@@ -353,11 +300,11 @@
         <button type="button" class="act-btn" data-close="modalSettings">Close</button>
       </div>
 
-      <label style="font-size:0.8rem;color:var(--muted);">1. Optional Override API Key (Public Key Already Built-In)</label>
-      <input id="settingsKeyInput" class="field" type="password" placeholder="Optional custom API key..." />
+      <label style="font-size:0.8rem;color:var(--muted);">1. API Key (Tumchi Key Built-In Set Aahe)</label>
+      <input id="settingsKeyInput" class="field" type="password" placeholder="Optional navin API key..." />
       <div class="row">
-        <button type="button" class="btn-gold" id="btnSaveKey">Save Key</button>
-        <button type="button" class="btn-red" id="btnDeleteKey">Use Built-In Public Key</button>
+        <button type="button" class="btn-gold" id="btnSaveKey">Save Custom Key</button>
+        <button type="button" class="btn-red" id="btnDeleteKey">Reset Default Key</button>
       </div>
       <div id="keyFeedback" style="font-size:0.8rem;color:var(--gold);"></div>
 
@@ -381,819 +328,566 @@
 
   <script>
     const DB = {
-      KEY: "nexus_pub_key_v1",
-      THREADS: "nexus_pub_threads_v1",
-      ACTIVE_ID: "nexus_pub_active_v1",
-      SAVED: "nexus_pub_saved_v1",
-      USER: "nexus_pub_user_v1",
-      PIN: "nexus_pub_pin_v1",
-      LANG: "nexus_pub_lang_v1"
+      KEY: "nexus_pub_key_v2",
+      THREADS: "nexus_pub_threads_v2",
+      ACTIVE_ID: "nexus_pub_active_v2",
+      SAVED: "nexus_pub_saved_v2",
+      USER: "nexus_pub_user_v2",
+      PIN: "nexus_pub_pin_v2",
+      LANG: "nexus_pub_lang_v2"
     };
-    const SALT = "NXS_PUB_2026_READY";
+
+    // Built-in API Key
+    const DEFAULT_API_KEY = "AQ.Ab8RN6J0RK2j6QE-3TJikRWM4RbygMPuVAcb7tGD00eoOIyGdg";
+
     const LANGS = ["MR", "HI", "EN"];
     let langIndex = Number(localStorage.getItem(DB.LANG) || 0) % LANGS.length;
-    let threads = [];
-    let activeThreadId = null;
-    let savedList = [];
-    let attachedImg = null;
+    let threads = JSON.parse(localStorage.getItem(DB.THREADS) || "[]");
+    let activeThreadId = localStorage.getItem(DB.ACTIVE_ID) || "";
+    let savedNotes = JSON.parse(localStorage.getItem(DB.SAVED) || "[]");
+    let userProfile = JSON.parse(localStorage.getItem(DB.USER) || '{"name":"","style":"Sopi, spashta ani madatgar bhasha"}');
+    let pendingAttachment = null;
+    let currentSpeakingBtn = null;
 
-    let isLiveOn = false;
-    let speechRec = null;
-    let mediaRecorder = null;
-    let audioChunks = [];
-    let micStream = null;
-    let visionStream = null;
-
-    function tap(el, fn) {
-      if (!el) return;
-      let handledTouch = false;
-      el.addEventListener("touchend", (e) => {
-        handledTouch = true;
-        e.preventDefault();
-        fn(e);
-      }, { passive: false });
-      el.addEventListener("click", (e) => {
-        if (handledTouch) { handledTouch = false; return; }
-        fn(e);
-      });
+    function getActiveApiKey() {
+      const custom = (localStorage.getItem(DB.KEY) || "").trim();
+      return custom || DEFAULT_API_KEY;
     }
 
-    function enc(str) {
-      if (!str) return "";
-      let out = "";
-      for (let i = 0; i < str.length; i++) {
-        out += String.fromCharCode(str.charCodeAt(i) ^ SALT.charCodeAt(i % SALT.length));
+    function saveState() {
+      localStorage.setItem(DB.THREADS, JSON.stringify(threads));
+      localStorage.setItem(DB.ACTIVE_ID, activeThreadId);
+      localStorage.setItem(DB.SAVED, JSON.stringify(savedNotes));
+      localStorage.setItem(DB.USER, JSON.stringify(userProfile));
+      localStorage.setItem(DB.LANG, String(langIndex));
+    }
+
+    /* ==================== REAL AUDIO (TTS SPEAKER) ==================== */
+    function stopSpeech() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
       }
-      return btoa(unescape(encodeURIComponent(out)));
-    }
-    function dec(b64) {
-      if (!b64) return "";
-      try {
-        const raw = decodeURIComponent(escape(atob(b64)));
-        let out = "";
-        for (let i = 0; i < raw.length; i++) {
-          out += String.fromCharCode(raw.charCodeAt(i) ^ SALT.charCodeAt(i % SALT.length));
-        }
-        return out;
-      } catch (_) { return ""; }
-    }
-    function hashStr(s) {
-      let h = 2166136261;
-      const full = SALT + ":" + s;
-      for (let i = 0; i < full.length; i++) {
-        h ^= full.charCodeAt(i);
-        h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
-      }
-      return (h >>> 0).toString(16);
-    }
-
-    // Pre-configured Public Ready API Key
-    const PUBLIC_READY_API_KEY = "AQ.Ab8RN6JouUbF4JWBzFRpi56k0d6R_Oa7kL0AYid1mZOcZrti4Q";
-
-    function getApiKey() {
-      const overrideKey = dec(localStorage.getItem(DB.KEY) || "").trim();
-      return overrideKey || PUBLIC_READY_API_KEY;
-    }
-
-    function initApp() {
-      try { threads = JSON.parse(localStorage.getItem(DB.THREADS) || "[]"); } catch (_) { threads = []; }
-      try { savedList = JSON.parse(localStorage.getItem(DB.SAVED) || "[]"); } catch (_) { savedList = []; }
-      activeThreadId = localStorage.getItem(DB.ACTIVE_ID);
-      if (!threads.length) {
-        createNewThread(false);
-      } else if (!threads.some(t => t.id === activeThreadId)) {
-        activeThreadId = threads[0].id;
-      }
-      updateHeaderIndicators();
-      renderThreadList();
-      renderChatView();
-
-      if (localStorage.getItem(DB.PIN)) {
-        document.getElementById("lockScreen").style.display = "flex";
+      if (currentSpeakingBtn) {
+        currentSpeakingBtn.classList.remove("speaking");
+        currentSpeakingBtn.innerHTML = "&#128266; ऐका";
+        currentSpeakingBtn = null;
       }
     }
 
-    function saveThreads() {
-      localStorage.setItem(DB.THREADS, JSON.stringify(threads.slice(0, 25)));
-      localStorage.setItem(DB.ACTIVE_ID, activeThreadId || "");
+    function speakText(text, btnEl) {
+      if (!("speechSynthesis" in window)) {
+        alert("Tumchya browser madhe Audio Speaker support nahiye.");
+        return;
+      }
+
+      // Jar toch button punha dabla tar audio thambva
+      if (currentSpeakingBtn === btnEl && window.speechSynthesis.speaking) {
+        stopSpeech();
+        return;
+      }
+
+      stopSpeech();
+
+      // Markdown symbols clean kara jyane audio chhan vachel
+      const cleanText = text
+        .replace(/[*#_`~>]/g, "")
+        .replace(/\[(.*?)\]\(.*?\)/g, "$1")
+        .trim();
+
+      if (!cleanText) return;
+
+      const utter = new SpeechSynthesisUtterance(cleanText);
+      const lang = LANGS[langIndex];
+      const targetLang = lang === "MR" ? "mr-IN" : lang === "HI" ? "hi-IN" : "en-IN";
+      utter.lang = targetLang;
+      utter.rate = 0.98;
+      utter.pitch = 1.0;
+
+      // Best available voice shodha
+      const voices = window.speechSynthesis.getVoices();
+      const matchedVoice =
+        voices.find(v => v.lang.toLowerCase() === targetLang.toLowerCase()) ||
+        voices.find(v => v.lang.toLowerCase().startsWith(targetLang.slice(0, 2).toLowerCase())) ||
+        voices.find(v => v.lang.toLowerCase().includes("in"));
+
+      if (matchedVoice) {
+        utter.voice = matchedVoice;
+      }
+
+      currentSpeakingBtn = btnEl;
+      btnEl.classList.add("speaking");
+      btnEl.innerHTML = "&#9209; थांबवा";
+
+      utter.onend = () => stopSpeech();
+      utter.onerror = () => stopSpeech();
+
+      window.speechSynthesis.speak(utter);
     }
 
-    function updateHeaderIndicators() {
-      document.getElementById("statusDot").classList.add("on");
-      const l = LANGS[langIndex];
-      document.getElementById("headerLangTag").textContent = l;
-      document.getElementById("btnCycleLangDrawer").textContent = "Lang: " + l;
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
     }
+
+    /* ==================== DRAWER & MODALS ==================== */
+    const sideDrawer = document.getElementById("sideDrawer");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
 
     function openDrawer() {
       renderThreadList();
-      document.getElementById("drawerBackdrop").classList.add("open");
-      document.getElementById("sideDrawer").classList.add("open");
+      sideDrawer.classList.add("open");
+      drawerBackdrop.classList.add("open");
     }
     function closeDrawer() {
-      document.getElementById("drawerBackdrop").classList.remove("open");
-      document.getElementById("sideDrawer").classList.remove("open");
+      sideDrawer.classList.remove("open");
+      drawerBackdrop.classList.remove("open");
     }
     function openModal(id) {
       closeDrawer();
-      if (id === "modalSettings") {
-        const customKey = dec(localStorage.getItem(DB.KEY) || "").trim();
-        document.getElementById("settingsKeyInput").value = customKey;
-        document.getElementById("keyFeedback").textContent = customKey
-          ? "Custom API Key active aahe."
-          : "Public Ready-to-Use API Key active aahe (Kahi set karaychi garaj nahi).";
-        try {
-          const u = JSON.parse(localStorage.getItem(DB.USER) || "{}");
-          document.getElementById("settingsNameInput").value = u.name || "";
-          document.getElementById("settingsStyleInput").value = u.style || "";
-        } catch (_) {}
-      }
-      if (id === "modalSaved") renderSavedItems();
       document.getElementById(id).classList.add("open");
     }
     function closeModal(id) {
       document.getElementById(id).classList.remove("open");
     }
 
-    function createNewThread(shouldRender = true) {
-      const id = "t_" + Date.now();
-      threads.unshift({ id, title: "New Chat", messages: [] });
-      activeThreadId = id;
-      saveThreads();
-      closeDrawer();
-      if (shouldRender) {
-        renderThreadList();
-        renderChatView();
-      }
+    document.getElementById("btnOpenDrawer").onclick = openDrawer;
+    drawerBackdrop.onclick = closeDrawer;
+    document.querySelectorAll("[data-close]").forEach(btn => {
+      btn.onclick = () => closeModal(btn.getAttribute("data-close"));
+    });
+
+    /* ==================== LANGUAGE SWITCH ==================== */
+    function updateLangUI() {
+      const code = LANGS[langIndex];
+      document.getElementById("headerLangTag").textContent = code;
+      document.getElementById("btnCycleLangDrawer").textContent = "Lang: " + code;
+      saveState();
     }
+    function cycleLang() {
+      langIndex = (langIndex + 1) % LANGS.length;
+      updateLangUI();
+    }
+    document.getElementById("btnCycleLangDrawer").onclick = cycleLang;
+    document.getElementById("btnHeaderStatus").onclick = cycleLang;
+
+    /* ==================== THREADS MANAGEMENT ==================== */
     function getActiveThread() {
-      let t = threads.find(x => x.id === activeThreadId);
-      if (!t) { createNewThread(false); t = threads[0]; }
-      return t;
+      return threads.find(t => t.id === activeThreadId) || null;
     }
+
+    function createNewThread() {
+      stopSpeech();
+      activeThreadId = "";
+      pendingAttachment = null;
+      document.getElementById("attachStrip").style.display = "none";
+      saveState();
+      closeDrawer();
+      renderChat();
+    }
+
+    document.getElementById("btnNewChat").onclick = createNewThread;
+    document.getElementById("btnTopNewChat").onclick = createNewThread;
+
     function renderThreadList() {
       const box = document.getElementById("threadList");
       box.innerHTML = "";
+      if (!threads.length) {
+        box.innerHTML = `<div style="color:var(--muted);font-size:0.8rem;padding:8px;">Ajun ekahi chat nahiye.</div>`;
+        return;
+      }
       threads.forEach(t => {
-        const row = document.createElement("div");
-        row.className = "thread-item" + (t.id === activeThreadId ? " active" : "");
+        const item = document.createElement("div");
+        item.className = "thread-item" + (t.id === activeThreadId ? " active" : "");
+
         const titleBtn = document.createElement("div");
-        titleBtn.className = "thread-title";
+        titleBtn.className = "thread-title tap";
         titleBtn.textContent = t.title || "New Chat";
-        tap(titleBtn, () => {
+        titleBtn.onclick = () => {
+          stopSpeech();
           activeThreadId = t.id;
-          saveThreads();
+          saveState();
           closeDrawer();
-          renderChatView();
-        });
+          renderChat();
+        };
+
         const delBtn = document.createElement("button");
         delBtn.type = "button";
         delBtn.className = "del-thread";
-        delBtn.textContent = "x";
-        tap(delBtn, (e) => {
+        delBtn.textContent = "✕";
+        delBtn.onclick = (e) => {
           e.stopPropagation();
           threads = threads.filter(x => x.id !== t.id);
-          if (!threads.length) createNewThread(false);
-          else if (activeThreadId === t.id) activeThreadId = threads[0].id;
-          saveThreads();
+          if (activeThreadId === t.id) activeThreadId = threads[0]?.id || "";
+          saveState();
           renderThreadList();
-          renderChatView();
-        });
-        row.appendChild(titleBtn);
-        row.appendChild(delBtn);
-        box.appendChild(row);
+          renderChat();
+        };
+
+        item.appendChild(titleBtn);
+        item.appendChild(delBtn);
+        box.appendChild(item);
       });
     }
 
-    function renderChatView() {
-      const scroll = document.getElementById("chatScroll");
+    /* ==================== RENDER CHAT ==================== */
+    function renderChat() {
+      const stream = document.getElementById("chatScroll");
+      stream.innerHTML = "";
       const thread = getActiveThread();
-      scroll.innerHTML = "";
 
-      if (!thread.messages.length) {
-        const hero = document.createElement("div");
-        hero.className = "welcome-hero";
-        hero.innerHTML = `
-          <div class="hero-emblem">N</div>
-          <h1 class="hero-title">Nexus AI — Ready to Use</h1>
-          <p class="hero-sub">API key chi garaj nahi. Chat kara, Live Talk vapra, kinva Screen/Photo dakhvun vichara.</p>
-          <div class="starter-grid">
-            <button type="button" class="starter-card" data-q="Aajcha ek chhan Marathi suvichar sanga.">
-              <strong>Suvichar</strong>
-              <span>Aajcha preranadayi vichar</span>
-            </button>
-            <button type="button" class="starter-card" data-q="Abhyas ani focus vadhavanyasathi 3 tips sanga.">
-              <strong>Study Plan</strong>
-              <span>Smart abhyasachya tips</span>
-            </button>
-            <button type="button" class="starter-card" data-q="Maharashtra GK che 5 mahatvache prashna ani uttare dya.">
-              <strong>GK Quiz</strong>
-              <span>Spardha pariksha sarav</span>
-            </button>
-            <button type="button" class="starter-card" data-q="English bolaychi practice kashi karavi te sanga.">
-              <strong>English Coach</strong>
-              <span>Rojchi speaking practice</span>
-            </button>
+      if (!thread || !thread.messages.length) {
+        stream.innerHTML = `
+          <div class="welcome-hero">
+            <div class="hero-emblem">N</div>
+            <h1 class="hero-title">Namaskar! Mi Nexus AI</h1>
+            <p class="hero-sub">Kahi pan vichara — uttar alyavar khali dilelya <b>🔊 ऐका</b> button var click karun real audio madhe uttar aika.</p>
+            <div class="starter-grid">
+              <button type="button" class="starter-card" data-starter="Hi! Kasa aahes?">
+                <strong>Hi / Namaskar</strong>
+                <span>Chota sanvad suru kara</span>
+              </button>
+              <button type="button" class="starter-card" data-starter="Aajcha ek chhan suvichar marathit sang.">
+                <strong>Marathi Suvichar</strong>
+                <span>Inspirational vichar aika</span>
+              </button>
+              <button type="button" class="starter-card" data-starter="Coding shiknyasathi best roadmap kay aahe?">
+                <strong>Tech &amp; Coding</strong>
+                <span>Step-by-step guidance ghya</span>
+              </button>
+              <button type="button" class="starter-card" data-starter="Ek chhoti ani majedar goshta sang.">
+                <strong>Chhoti Goshta</strong>
+                <span>Audio madhe goshta aika</span>
+              </button>
+            </div>
           </div>
         `;
-        scroll.appendChild(hero);
-        hero.querySelectorAll(".starter-card").forEach(btn => {
-          tap(btn, () => sendTurn(btn.getAttribute("data-q"), null, false));
+        stream.querySelectorAll("[data-starter]").forEach(btn => {
+          btn.onclick = () => sendMessage(btn.getAttribute("data-starter"));
         });
         return;
       }
 
-      thread.messages.forEach(msg => appendMessageNode(msg));
-      scroll.scrollTop = scroll.scrollHeight;
-    }
+      thread.messages.forEach(msg => {
+        const row = document.createElement("div");
+        row.className = "msg-row " + msg.role;
 
-    function appendMessageNode(msg) {
-      const scroll = document.getElementById("chatScroll");
-      const row = document.createElement("div");
-      row.className = "msg-row " + (msg.role === "user" ? "user" : "ai");
+        if (msg.role === "user") {
+          const pill = document.createElement("div");
+          pill.className = "user-pill";
+          pill.textContent = msg.text;
+          if (msg.image) {
+            const img = document.createElement("img");
+            img.src = msg.image;
+            pill.appendChild(img);
+          }
+          row.appendChild(pill);
+        } else {
+          const turn = document.createElement("div");
+          turn.className = "ai-turn";
 
-      if (msg.role === "user") {
-        const pill = document.createElement("div");
-        pill.className = "user-pill";
-        pill.textContent = msg.text;
-        if (msg.imgUrl) {
-          const im = document.createElement("img");
-          im.src = msg.imgUrl;
-          pill.appendChild(im);
+          const badge = document.createElement("div");
+          badge.className = "ai-badge";
+          badge.textContent = "N";
+
+          const contentWrap = document.createElement("div");
+          contentWrap.style.flex = "1";
+          contentWrap.style.minWidth = "0";
+
+          const body = document.createElement("div");
+          body.className = "ai-body";
+          body.textContent = msg.text;
+
+          const actions = document.createElement("div");
+          actions.className = "ai-actions";
+
+          // Speaker Button (Real Audio)
+          const speakBtn = document.createElement("button");
+          speakBtn.type = "button";
+          speakBtn.className = "act-btn speaker-btn";
+          speakBtn.innerHTML = "&#128266; ऐका";
+          speakBtn.onclick = () => speakText(msg.text, speakBtn);
+
+          // Copy Button
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "act-btn";
+          copyBtn.textContent = "Copy";
+          copyBtn.onclick = () => {
+            navigator.clipboard?.writeText(msg.text);
+            copyBtn.textContent = "Copied!";
+            setTimeout(() => (copyBtn.textContent = "Copy"), 1400);
+          };
+
+          // Save Button
+          const saveBtn = document.createElement("button");
+          saveBtn.type = "button";
+          saveBtn.className = "act-btn";
+          saveBtn.textContent = "Save";
+          saveBtn.onclick = () => {
+            savedNotes.unshift({ text: msg.text, date: new Date().toLocaleString() });
+            saveState();
+            saveBtn.textContent = "Saved ✓";
+            setTimeout(() => (saveBtn.textContent = "Save"), 1400);
+          };
+
+          actions.appendChild(speakBtn);
+          actions.appendChild(copyBtn);
+          actions.appendChild(saveBtn);
+
+          contentWrap.appendChild(body);
+          contentWrap.appendChild(actions);
+          turn.appendChild(badge);
+          turn.appendChild(contentWrap);
+          row.appendChild(turn);
         }
-        row.appendChild(pill);
-        scroll.appendChild(row);
-        scroll.scrollTop = scroll.scrollHeight;
-        return pill;
-      }
 
-      const turn = document.createElement("div");
-      turn.className = "ai-turn";
-      const badge = document.createElement("div");
-      badge.className = "ai-badge";
-      badge.textContent = "N";
-
-      const col = document.createElement("div");
-      col.style.cssText = "flex:1;min-width:0;";
-
-      const body = document.createElement("div");
-      body.className = "ai-body";
-      body.textContent = msg.text;
-
-      const actions = document.createElement("div");
-      actions.className = "ai-actions";
-
-      const speakBtn = document.createElement("button");
-      speakBtn.type = "button";
-      speakBtn.className = "act-btn";
-      speakBtn.textContent = "Bol";
-      tap(speakBtn, () => speakOut(body.textContent));
-
-      const copyBtn = document.createElement("button");
-      copyBtn.type = "button";
-      copyBtn.className = "act-btn";
-      copyBtn.textContent = "Copy";
-      tap(copyBtn, () => {
-        if (navigator.clipboard) navigator.clipboard.writeText(body.textContent);
-        copyBtn.textContent = "Copied";
-        setTimeout(() => copyBtn.textContent = "Copy", 1200);
+        stream.appendChild(row);
       });
 
-      const saveBtn = document.createElement("button");
-      saveBtn.type = "button";
-      saveBtn.className = "act-btn";
-      saveBtn.textContent = "Save";
-      tap(saveBtn, () => {
-        savedList.unshift({ type: "Reply", text: body.textContent, time: new Date().toLocaleString() });
-        localStorage.setItem(DB.SAVED, JSON.stringify(savedList));
-        saveBtn.textContent = "Saved";
-      });
-
-      actions.appendChild(speakBtn);
-      actions.appendChild(copyBtn);
-      actions.appendChild(saveBtn);
-      col.appendChild(body);
-      col.appendChild(actions);
-      turn.appendChild(badge);
-      turn.appendChild(col);
-      row.appendChild(turn);
-      scroll.appendChild(row);
-      scroll.scrollTop = scroll.scrollHeight;
-      return body;
+      stream.scrollTop = stream.scrollHeight;
     }
 
-    function runBuiltinCommand(text) {
-      if (!text) return null;
-      const low = text.toLowerCase().trim();
-      if (low.startsWith("note ")) {
-        const note = text.slice(5).trim();
-        if (!note) return "Note lihinyasathi 'note udya abhyas' ase liha.";
-        savedList.unshift({ type: "Note", text: note, time: new Date().toLocaleString() });
-        localStorage.setItem(DB.SAVED, JSON.stringify(savedList));
-        return 'Note save zali: "' + note + '"';
-      }
-      if (low.startsWith("timer ")) {
-        const mins = parseFloat(low.replace("timer", "").trim());
-        if (isNaN(mins) || mins <= 0) return "Yogya minutes taka, udaharan: timer 5";
-        setTimeout(() => {
-          alert("Nexus Timer Sampala (" + mins + " min)!");
-          speakOut("Tumcha " + mins + " mintancha timer sampala aahe.");
-        }, mins * 60 * 1000);
-        return mins + " mintancha timer suru kela aahe!";
-      }
-      if (low.startsWith("search ")) {
-        const q = text.slice(7).trim();
-        if (!q) return "Search topic liha, udaharan: search Maharashtra GK";
-        window.open("https://www.google.com/search?q=" + encodeURIComponent(q), "_blank");
-        return 'Google var "' + q + '" search open kele aahe.';
-      }
-      return null;
-    }
+    /* ==================== GEMINI API CALL ==================== */
+    async function callGeminiAPI(historyMessages) {
+      const apiKey = getActiveApiKey();
+      const lang = LANGS[langIndex];
+      const langInstruction =
+        lang === "MR"
+          ? "Reply naturally in Marathi (or simple Marathi-English mix if user writes in Roman Marathi)."
+          : lang === "HI"
+          ? "Reply naturally in Hindi."
+          : "Reply clearly in English.";
 
-    async function fetchAIResponse(threadMessages, promptText, imgObj, audioObj) {
-      const key = getApiKey();
-      const l = LANGS[langIndex];
-      let userPref = {};
-      try { userPref = JSON.parse(localStorage.getItem(DB.USER) || "{}"); } catch (_) {}
+      const sysPrompt = `You are Nexus AI, a helpful and friendly assistant. ${langInstruction} User Name: ${userProfile.name || "Friend"}. Preferred Style: ${userProfile.style}. Keep responses clear, well-structured, and easy to listen to when read aloud.`;
 
-      const sys = [
-        "You are Nexus AI, a smart, helpful voice and vision assistant.",
-        l === "HI" ? "Reply in natural, conversational Hindi." : l === "EN" ? "Reply in clear, conversational English." : "Reply in clear, natural Marathi.",
-        userPref.name ? "User's name is " + userPref.name + "." : "",
-        userPref.style ? "Preferred style: " + userPref.style : "",
-        audioObj ? "The user spoke via audio. Listen carefully and answer directly and concisely." : ""
-      ].filter(Boolean).join(" ");
-
-      const contents = threadMessages
-        .slice(-10)
-        .filter(m => m.text && !m.text.startsWith("API error:"))
-        .map(m => ({
+      const contents = historyMessages.map(m => {
+        const parts = [];
+        if (m.text) parts.push({ text: m.text });
+        if (m.image && m.image.startsWith("data:")) {
+          const [meta, b64] = m.image.split(",");
+          const mime = meta.match(/:(.*?);/)?.[1] || "image/jpeg";
+          parts.push({ inline_data: { mime_type: mime, data: b64 } });
+        }
+        return {
           role: m.role === "user" ? "user" : "model",
-          parts: [{ text: m.text }]
-        }));
+          parts
+        };
+      });
 
-      const latestParts = [];
-      if (audioObj && audioObj.base64) {
-        latestParts.push({
-          text: promptText || "Listen to this voice message and answer in the selected language. If an image/screen frame is also attached, examine it to answer."
-        });
-        latestParts.push({
-          inlineData: { mimeType: audioObj.mimeType, data: audioObj.base64 }
-        });
-      } else {
-        latestParts.push({
-          text: promptText || "Ya screen/image madhe kay disat aahe te samjavun sanga."
-        });
-      }
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
 
-      if (imgObj && imgObj.base64) {
-        latestParts.push({
-          inlineData: { mimeType: imgObj.mimeType, data: imgObj.base64 }
-        });
-      }
-
-      contents.push({ role: "user", parts: latestParts });
-
-      const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(key);
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          systemInstruction: { parts: [{ text: sys }] },
+          system_instruction: { parts: [{ text: sysPrompt }] },
           contents
         })
       });
 
       const data = await res.json();
-      if (!res.ok) throw new Error(data?.error?.message || ("HTTP " + res.status));
+      if (!res.ok) {
+        throw new Error(data?.error?.message || "API Error (" + res.status + ")");
+      }
       return data?.candidates?.[0]?.content?.parts?.[0]?.text || "Uttar milale nahi.";
     }
 
-    async function sendTurn(text, imgObj, autoVoice, audioObj = null) {
-      const thread = getActiveThread();
-      const wasEmpty = thread.messages.length === 0;
-      const activeFrame = imgObj || captureVisionFrame();
+    /* ==================== SEND MESSAGE ==================== */
+    async function sendMessage(overrideText) {
+      const box = document.getElementById("promptBox");
+      const text = (typeof overrideText === "string" ? overrideText : box.value).trim();
+      if (!text && !pendingAttachment) return;
 
-      const displayLabel = audioObj
-        ? (activeFrame ? "Voice + Screen/Camera Question" : "Voice Question")
-        : (text || "[Screen / Photo]");
+      stopSpeech();
 
-      const userMsg = {
-        role: "user",
-        text: displayLabel,
-        imgUrl: activeFrame ? activeFrame.dataUrl : null
-      };
-      thread.messages.push(userMsg);
-      if (wasEmpty && displayLabel) {
-        thread.title = displayLabel.slice(0, 28);
-        renderThreadList();
-      }
-      saveThreads();
-
-      if (wasEmpty) renderChatView();
-      else appendMessageNode(userMsg);
-
-      const cmdOut = (!activeFrame && !audioObj) ? runBuiltinCommand(text) : null;
-      if (cmdOut) {
-        const aiCmd = { role: "ai", text: cmdOut };
-        thread.messages.push(aiCmd);
-        saveThreads();
-        appendMessageNode(aiCmd);
-        updateLiveLog("Nexus: " + cmdOut);
-        if (autoVoice) speakOut(cmdOut);
-        return;
-      }
-
-      const aiNode = appendMessageNode({ role: "ai", text: "Thinking..." });
-      updateLiveLog("Nexus vichar karat aahe...");
-
-      try {
-        const reply = await fetchAIResponse(thread.messages.slice(0, -1), text, activeFrame, audioObj);
-        aiNode.textContent = reply;
-        thread.messages.push({ role: "ai", text: reply });
-        saveThreads();
-        updateLiveLog("Nexus: " + reply);
-        if (autoVoice) speakOut(reply);
-      } catch (err) {
-        const errText = "API error: " + err.message;
-        aiNode.textContent = errText;
-        thread.messages.push({ role: "ai", text: errText });
-        saveThreads();
-        updateLiveLog(errText);
-      }
-    }
-
-    function captureVisionFrame() {
-      const video = document.getElementById("visionVideo");
-      if (!visionStream || !video || video.readyState < 2) return null;
-      try {
-        const canvas = document.getElementById("visionCanvas");
-        const w = Math.min(960, video.videoWidth || 640);
-        const h = Math.round(w * ((video.videoHeight || 480) / (video.videoWidth || 640)));
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(video, 0, 0, w, h);
-        const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
-        return { mimeType: "image/jpeg", base64: dataUrl.split(",")[1], dataUrl };
-      } catch (_) { return null; }
-    }
-
-    function stopVisionStream() {
-      if (visionStream) {
-        try { visionStream.getTracks().forEach(t => t.stop()); } catch (_) {}
-        visionStream = null;
-      }
-      const video = document.getElementById("visionVideo");
-      if (video) video.srcObject = null;
-      document.getElementById("visionPreviewBox").classList.remove("active");
-    }
-
-    async function startScreenShare() {
-      stopVisionStream();
-      if (navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) {
-        try {
-          visionStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
-          const video = document.getElementById("visionVideo");
-          video.srcObject = visionStream;
-          document.getElementById("visionStreamTag").textContent = "Live Screen Share Active";
-          document.getElementById("visionPreviewBox").classList.add("active");
-          updateLiveLog("Screen Share suru zale! Ata bola kinva prashna vichara.");
-          visionStream.getVideoTracks()[0].onended = () => stopVisionStream();
-          return;
-        } catch (_) {
-          updateLiveLog("WebView screen share block aslyamule Screenshot Picker ughadat aahe...");
-        }
-      } else {
-        updateLiveLog("Screenshot nivadun prashna vichara:");
-      }
-      setTimeout(() => document.getElementById("fileInput").click(), 350);
-    }
-
-    async function startLiveCamera() {
-      stopVisionStream();
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        updateLiveLog("Camera unavailable. Pick Screenshot vapra.");
-        return;
-      }
-      try {
-        visionStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
-        const video = document.getElementById("visionVideo");
-        video.srcObject = visionStream;
-        document.getElementById("visionStreamTag").textContent = "Live Camera Active";
-        document.getElementById("visionPreviewBox").classList.add("active");
-        updateLiveLog("Live Camera suru zale! Samorche dakhvun bola kinva vichara.");
-      } catch (err) {
-        updateLiveLog("Camera error: " + err.message + ". Pick Screenshot vapra.");
-      }
-    }
-
-    function updateLiveLog(msg) {
-      const box = document.getElementById("liveLogBox");
-      if (box) box.textContent = msg;
-    }
-
-    function speakOut(text) {
-      if (!("speechSynthesis" in window)) return;
-      try {
-        window.speechSynthesis.cancel();
-        const clean = text.replace(/[*#_`]/g, "");
-        const u = new SpeechSynthesisUtterance(clean);
-        const l = LANGS[langIndex];
-        u.lang = l === "HI" ? "hi-IN" : l === "EN" ? "en-US" : "mr-IN";
-        window.speechSynthesis.speak(u);
-      } catch (_) {}
-    }
-
-    function stopAllVoiceCapture() {
-      isLiveOn = false;
-      const orb = document.getElementById("btnLiveOrb");
-      const lbl = document.getElementById("liveStateLabel");
-      orb.classList.remove("active");
-      orb.textContent = "TAP TO TALK";
-      lbl.textContent = "Ready — Direct Ready to Use";
-      try { if (speechRec) speechRec.stop(); } catch (_) {}
-      speechRec = null;
-      if (mediaRecorder && mediaRecorder.state !== "inactive") {
-        try { mediaRecorder.stop(); } catch (_) {}
-      }
-      if (micStream) {
-        try { micStream.getTracks().forEach(t => t.stop()); } catch (_) {}
-        micStream = null;
-      }
-    }
-
-    async function toggleLiveModalOrb() {
-      const orb = document.getElementById("btnLiveOrb");
-      const lbl = document.getElementById("liveStateLabel");
-
-      if (isLiveOn && mediaRecorder && mediaRecorder.state === "recording") {
-        lbl.textContent = "Aawaj pathvat aahe...";
-        orb.classList.remove("active");
-        orb.textContent = "SENDING...";
-        isLiveOn = false;
-        mediaRecorder.stop();
-        return;
-      }
-
-      if (isLiveOn) {
-        stopAllVoiceCapture();
-        return;
-      }
-
-      isLiveOn = true;
-      orb.classList.add("active");
-      orb.textContent = "LISTENING";
-      lbl.textContent = "Aikat aahe... Bola ani zalyavar punha tap kara!";
-
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (SR) {
-        try {
-          speechRec = new SR();
-          const l = LANGS[langIndex];
-          speechRec.lang = l === "HI" ? "hi-IN" : l === "EN" ? "en-US" : "mr-IN";
-          speechRec.interimResults = false;
-          speechRec.maxAlternatives = 1;
-          speechRec.onresult = async (ev) => {
-            const spoken = ev.results[0][0].transcript;
-            stopAllVoiceCapture();
-            updateLiveLog("Tumhi: " + spoken);
-            await sendTurn(spoken, null, true, null);
-          };
-          speechRec.onerror = () => {
-            speechRec = null;
-            if (isLiveOn) startMicAudioRecorder();
-          };
-          speechRec.onend = () => {
-            if (isLiveOn && speechRec) stopAllVoiceCapture();
-          };
-          speechRec.start();
-          return;
-        } catch (_) { speechRec = null; }
-      }
-
-      await startMicAudioRecorder();
-    }
-
-    async function startMicAudioRecorder() {
-      const orb = document.getElementById("btnLiveOrb");
-      const lbl = document.getElementById("liveStateLabel");
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
-        isLiveOn = false;
-        orb.classList.remove("active");
-        orb.textContent = "TAP TO TALK";
-        lbl.textContent = "Mic block — khali box madhe type karun 'Ask & Speak' daba!";
-        document.getElementById("liveQuickInput").focus();
-        return;
-      }
-      try {
-        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        audioChunks = [];
-        const mime = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "audio/mp4";
-        mediaRecorder = new MediaRecorder(micStream, { mimeType: mime });
-        mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
-        mediaRecorder.onstop = async () => {
-          if (micStream) {
-            try { micStream.getTracks().forEach(t => t.stop()); } catch (_) {}
-            micStream = null;
-          }
-          orb.classList.remove("active");
-          orb.textContent = "TAP TO TALK";
-          lbl.textContent = "Ready — Direct Ready to Use";
-          if (!audioChunks.length) return;
-          const blob = new Blob(audioChunks, { type: mime });
-          const reader = new FileReader();
-          reader.onloadend = async () => {
-            const base64 = reader.result.split(",")[1];
-            await sendTurn("", null, true, { mimeType: mime, base64 });
-          };
-          reader.readAsDataURL(blob);
+      let thread = getActiveThread();
+      if (!thread) {
+        thread = {
+          id: "t_" + Date.now(),
+          title: text.slice(0, 34) || "Image Query",
+          messages: []
         };
-        mediaRecorder.start();
-        lbl.textContent = "Recording... Bolun zalyavar gol button punha daba!";
-      } catch (err) {
-        isLiveOn = false;
-        orb.classList.remove("active");
-        orb.textContent = "TAP TO TALK";
-        lbl.textContent = "Mic permission nahi — khali type karun 'Ask & Speak' daba!";
-        updateLiveLog("Mic error: " + err.message);
+        threads.unshift(thread);
+        activeThreadId = thread.id;
       }
+
+      thread.messages.push({
+        role: "user",
+        text: text || "Ya photo baddal mahiti sang.",
+        image: pendingAttachment
+      });
+
+      box.value = "";
+      box.style.height = "38px";
+      pendingAttachment = null;
+      document.getElementById("attachStrip").style.display = "none";
+
+      // Typing placeholder
+      thread.messages.push({ role: "ai", text: "Vichar karat aahe..." });
+      saveState();
+      renderChat();
+
+      try {
+        const contextMsgs = thread.messages.slice(0, -1).slice(-12);
+        const reply = await callGeminiAPI(contextMsgs);
+        thread.messages[thread.messages.length - 1].text = reply;
+      } catch (err) {
+        thread.messages[thread.messages.length - 1].text =
+          "Error: " + err.message + "\n\n(Settings madhe jaun API Key check kara.)";
+      }
+
+      saveState();
+      renderChat();
     }
 
-    function renderSavedItems() {
-      const box = document.getElementById("savedContainer");
-      if (!savedList.length) { box.textContent = "Ajun kahi save kelele nahiye."; return; }
-      box.innerHTML = "";
-      savedList.forEach((it, idx) => {
-        const div = document.createElement("div");
-        div.style.cssText = "padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.1);display:flex;justify-content:space-between;gap:8px;";
-        div.innerHTML = `<div><strong style="color:var(--gold);">[${it.type}]</strong> ${it.text}</div>`;
-        const del = document.createElement("button");
-        del.type = "button";
-        del.className = "act-btn";
-        del.textContent = "X";
-        tap(del, () => {
-          savedList.splice(idx, 1);
-          localStorage.setItem(DB.SAVED, JSON.stringify(savedList));
-          renderSavedItems();
-        });
-        div.appendChild(del);
-        box.appendChild(div);
-      });
-    }
+    document.getElementById("btnSendPrompt").onclick = () => sendMessage();
 
-    function bindAll() {
-      tap(document.getElementById("btnOpenDrawer"), openDrawer);
-      tap(document.getElementById("drawerBackdrop"), closeDrawer);
-      tap(document.getElementById("btnNewChat"), () => createNewThread(true));
-      tap(document.getElementById("btnTopNewChat"), () => createNewThread(true));
-      tap(document.getElementById("btnHeaderStatus"), () => openModal("modalSettings"));
+    const promptBox = document.getElementById("promptBox");
+    promptBox.addEventListener("input", () => {
+      promptBox.style.height = "38px";
+      promptBox.style.height = Math.min(promptBox.scrollHeight, 120) + "px";
+    });
+    promptBox.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
 
-      tap(document.getElementById("btnOpenLiveDrawer"), () => openModal("modalLive"));
-      tap(document.getElementById("btnOpenVoiceModal"), () => openModal("modalLive"));
-      tap(document.getElementById("btnOpenSavedDrawer"), () => openModal("modalSaved"));
-      tap(document.getElementById("btnOpenSettingsDrawer"), () => openModal("modalSettings"));
+    /* ==================== IMAGE ATTACHMENT ==================== */
+    const fileInput = document.getElementById("fileInput");
+    document.getElementById("btnAttachPhoto").onclick = () => fileInput.click();
+    fileInput.onchange = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingAttachment = reader.result;
+        document.getElementById("attachName").textContent = file.name;
+        document.getElementById("attachStrip").style.display = "flex";
+      };
+      reader.readAsDataURL(file);
+      fileInput.value = "";
+    };
+    document.getElementById("btnClearAttach").onclick = () => {
+      pendingAttachment = null;
+      document.getElementById("attachStrip").style.display = "none";
+    };
 
-      tap(document.getElementById("btnCloseLiveModal"), () => {
-        stopAllVoiceCapture();
-        stopVisionStream();
-        closeModal("modalLive");
-      });
+    /* ==================== SAVED NOTES MODAL ==================== */
+    document.getElementById("btnOpenSavedDrawer").onclick = () => {
+      const container = document.getElementById("savedContainer");
+      if (!savedNotes.length) {
+        container.innerHTML = "Ajun kahi save kelele nahiye.";
+      } else {
+        container.innerHTML = savedNotes
+          .map(
+            (n, i) => `
+            <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:8px;">
+              <div style="font-size:0.72rem;color:var(--gold);margin-bottom:4px;">${n.date}</div>
+              <div style="color:#f1f5f9;white-space:pre-wrap;">${n.text}</div>
+              <button type="button" class="act-btn" style="margin-top:6px;" onclick="deleteSaved(${i})">Delete</button>
+            </div>`
+          )
+          .join("");
+      }
+      openModal("modalSaved");
+    };
 
-      document.querySelectorAll("[data-close]").forEach(btn => {
-        tap(btn, () => closeModal(btn.getAttribute("data-close")));
-      });
+    window.deleteSaved = (idx) => {
+      savedNotes.splice(idx, 1);
+      saveState();
+      document.getElementById("btnOpenSavedDrawer").click();
+    };
 
-      tap(document.getElementById("btnCycleLangDrawer"), () => {
-        langIndex = (langIndex + 1) % LANGS.length;
-        localStorage.setItem(DB.LANG, String(langIndex));
-        updateHeaderIndicators();
-      });
+    document.getElementById("btnBackupJson").onclick = () => {
+      const blob = new Blob([JSON.stringify({ threads, savedNotes, userProfile }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "nexus-ai-backup.json";
+      a.click();
+    };
 
-      tap(document.getElementById("btnLockDrawer"), () => {
-        closeDrawer();
-        if (!localStorage.getItem(DB.PIN)) {
-          openModal("modalSettings");
-          document.getElementById("pinFeedback").textContent = "Pahile khali Security PIN set kara.";
-          return;
-        }
+    /* ==================== SETTINGS & PIN LOCK ==================== */
+    document.getElementById("btnOpenSettingsDrawer").onclick = () => {
+      document.getElementById("settingsKeyInput").value = localStorage.getItem(DB.KEY) || "";
+      document.getElementById("settingsNameInput").value = userProfile.name || "";
+      document.getElementById("settingsStyleInput").value = userProfile.style || "";
+      document.getElementById("keyFeedback").textContent = localStorage.getItem(DB.KEY)
+        ? "Custom API Key active aahe."
+        : "Built-in API Key active aahe.";
+      openModal("modalSettings");
+    };
+
+    document.getElementById("btnSaveKey").onclick = () => {
+      const val = document.getElementById("settingsKeyInput").value.trim();
+      if (val) {
+        localStorage.setItem(DB.KEY, val);
+        document.getElementById("keyFeedback").textContent = "Custom API Key save zali!";
+      }
+    };
+
+    document.getElementById("btnDeleteKey").onclick = () => {
+      localStorage.removeItem(DB.KEY);
+      document.getElementById("settingsKeyInput").value = "";
+      document.getElementById("keyFeedback").textContent = "Default Built-in API Key reset keli.";
+    };
+
+    document.getElementById("btnSaveUser").onclick = () => {
+      userProfile.name = document.getElementById("settingsNameInput").value.trim();
+      userProfile.style = document.getElementById("settingsStyleInput").value.trim() || "Sopi bhasha";
+      saveState();
+      closeModal("modalSettings");
+    };
+
+    document.getElementById("btnSetPin").onclick = () => {
+      const pin = document.getElementById("settingsPinInput").value.trim();
+      if (!/^\d{4,6}$/.test(pin)) {
+        document.getElementById("pinFeedback").textContent = "4 te 6 anki PIN taka.";
+        return;
+      }
+      localStorage.setItem(DB.PIN, pin);
+      document.getElementById("settingsPinInput").value = "";
+      document.getElementById("pinFeedback").textContent = "Security PIN set zala!";
+    };
+
+    document.getElementById("btnClearPin").onclick = () => {
+      localStorage.removeItem(DB.PIN);
+      document.getElementById("pinFeedback").textContent = "PIN Lock band kela.";
+    };
+
+    document.getElementById("btnLockDrawer").onclick = () => {
+      closeDrawer();
+      if (!localStorage.getItem(DB.PIN)) {
+        alert("Pahile Settings madhe jaun 4-6 anki PIN set kara.");
+        return;
+      }
+      document.getElementById("lockScreen").style.display = "flex";
+    };
+
+    document.getElementById("btnUnlockApp").onclick = () => {
+      const entered = document.getElementById("pinUnlockInput").value.trim();
+      if (entered === localStorage.getItem(DB.PIN)) {
+        document.getElementById("lockScreen").style.display = "none";
         document.getElementById("pinUnlockInput").value = "";
         document.getElementById("pinUnlockErr").textContent = "";
-        document.getElementById("lockScreen").style.display = "flex";
-      });
+      } else {
+        document.getElementById("pinUnlockErr").textContent = "Chukicha PIN! Punha prayatna kara.";
+      }
+    };
 
-      tap(document.getElementById("btnUnlockApp"), () => {
-        const val = document.getElementById("pinUnlockInput").value.trim();
-        if (hashStr(val) === localStorage.getItem(DB.PIN)) {
-          document.getElementById("lockScreen").style.display = "none";
-        } else {
-          document.getElementById("pinUnlockErr").textContent = "Chukicha PIN!";
-        }
-      });
-
-      const promptBox = document.getElementById("promptBox");
-      promptBox.addEventListener("input", () => {
-        promptBox.style.height = "38px";
-        promptBox.style.height = Math.min(120, promptBox.scrollHeight) + "px";
-      });
-
-      tap(document.getElementById("btnSendPrompt"), () => {
-        const text = promptBox.value.trim();
-        const img = attachedImg;
-        if (!text && !img) return;
-        promptBox.value = "";
-        promptBox.style.height = "38px";
-        attachedImg = null;
-        document.getElementById("attachStrip").style.display = "none";
-        sendTurn(text, img, false, null);
-      });
-
-      tap(document.getElementById("btnAttachPhoto"), () => document.getElementById("fileInput").click());
-      tap(document.getElementById("btnLiveScreenshot"), () => document.getElementById("fileInput").click());
-      tap(document.getElementById("btnClearAttach"), () => {
-        attachedImg = null;
-        document.getElementById("attachStrip").style.display = "none";
-      });
-
-      document.getElementById("fileInput").addEventListener("change", (e) => {
-        const f = e.target.files?.[0];
-        if (!f) return;
-        const r = new FileReader();
-        r.onload = () => {
-          attachedImg = { mimeType: f.type || "image/jpeg", base64: r.result.split(",")[1], dataUrl: r.result };
-          document.getElementById("attachName").textContent = "Attached: " + f.name;
-          document.getElementById("attachStrip").style.display = "flex";
-          updateLiveLog("Screenshot/Photo attach zala! Ata prashna vichara.");
-        };
-        r.readAsDataURL(f);
-        e.target.value = "";
-      });
-
-      tap(document.getElementById("btnLiveOrb"), toggleLiveModalOrb);
-      tap(document.getElementById("btnStartScreenShare"), startScreenShare);
-      tap(document.getElementById("btnStartLiveCam"), startLiveCamera);
-      tap(document.getElementById("btnStopVisionStream"), stopVisionStream);
-      tap(document.getElementById("btnStopAudio"), () => {
-        try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (_) {}
-      });
-
-      tap(document.getElementById("btnLiveQuickSend"), async () => {
-        const inp = document.getElementById("liveQuickInput");
-        const q = inp.value.trim();
-        const img = attachedImg;
-        if (!q && !img) return;
-        inp.value = "";
-        attachedImg = null;
-        document.getElementById("attachStrip").style.display = "none";
-        await sendTurn(q || "Ya screen/screenshot madhe kay disat aahe te sanga.", img, true, null);
-      });
-
-      tap(document.getElementById("btnSaveKey"), () => {
-        const k = document.getElementById("settingsKeyInput").value.trim();
-        if (!k) return;
-        localStorage.setItem(DB.KEY, enc(k));
-        updateHeaderIndicators();
-        document.getElementById("keyFeedback").textContent = "Custom API Key save zali!";
-      });
-      tap(document.getElementById("btnDeleteKey"), () => {
-        localStorage.removeItem(DB.KEY);
-        document.getElementById("settingsKeyInput").value = "";
-        updateHeaderIndicators();
-        document.getElementById("keyFeedback").textContent = "Built-in Public Key punha active zali.";
-      });
-      tap(document.getElementById("btnSaveUser"), () => {
-        const name = document.getElementById("settingsNameInput").value.trim();
-        const style = document.getElementById("settingsStyleInput").value.trim();
-        localStorage.setItem(DB.USER, JSON.stringify({ name, style }));
-        alert("Profile save zali!");
-      });
-      tap(document.getElementById("btnSetPin"), () => {
-        const p = document.getElementById("settingsPinInput").value.trim();
-        if (p.length < 4) { document.getElementById("pinFeedback").textContent = "Kiman 4 anki PIN taka."; return; }
-        localStorage.setItem(DB.PIN, hashStr(p));
-        document.getElementById("settingsPinInput").value = "";
-        document.getElementById("pinFeedback").textContent = "Security PIN save zala!";
-      });
-      tap(document.getElementById("btnClearPin"), () => {
-        localStorage.removeItem(DB.PIN);
-        document.getElementById("pinFeedback").textContent = "Security PIN band kela.";
-      });
-      tap(document.getElementById("btnBackupJson"), () => {
-        const blob = new Blob([JSON.stringify({ app: "Nexus AI Ready", threads, savedList }, null, 2)], { type: "application/json" });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = "nexus-ai-ready-backup.json";
-        a.click();
-      });
-      tap(document.getElementById("btnResetEverything"), () => {
-        if (!confirm("Sagla local data delete karaycha ka?")) return;
-        Object.values(DB).forEach(k => localStorage.removeItem(k));
+    document.getElementById("btnResetEverything").onclick = () => {
+      if (confirm("Sarva chats ani data delete karaycha ka?")) {
+        localStorage.clear();
         location.reload();
-      });
-    }
+      }
+    };
 
-    bindAll();
-    initApp();
+    /* ==================== INIT ==================== */
+    if (localStorage.getItem(DB.PIN)) {
+      document.getElementById("lockScreen").style.display = "flex";
+    }
+    updateLangUI();
+    renderChat();
   </script>
 </body>
 </html>
