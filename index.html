@@ -338,7 +338,7 @@
     let langIdx = Number(localStorage.getItem(STORAGE.LANG) || 0) % langs.length;
     let chatMessages = [];
     let savedItems = [];
-    let pendingImage = null; // { mimeType, base64, dataUrl }
+    let pendingImage = null;
     let screenStream = null;
     let liveTalkActive = false;
     let activeRecognition = null;
@@ -388,7 +388,6 @@
       localStorage.setItem(STORAGE.SAVED, JSON.stringify(savedItems));
     }
 
-    /* Security PIN */
     function checkLockOnBoot() {
       const pin = localStorage.getItem(STORAGE.PIN);
       if (pin) {
@@ -434,7 +433,6 @@
       document.getElementById("pinMsg").textContent = "App PIN lock band kela aahe.";
     }
 
-    /* API Key & Profile */
     function getApiKey() {
       return (localStorage.getItem(STORAGE.KEY) || "").trim();
     }
@@ -468,7 +466,6 @@
       document.getElementById("profileMsg").textContent = "Profile save zali!";
     }
 
-    /* Navigation & Language */
     function cycleLang() {
       langIdx = (langIdx + 1) % langs.length;
       localStorage.setItem(STORAGE.LANG, String(langIdx));
@@ -477,4 +474,379 @@
 
     function switchTab(tab) {
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-      document.getElementById("view-" + t
+      document.getElementById("view-" + tab).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      if (tab === "settings") {
+        document.getElementById("apiKeyField").value = getApiKey();
+        refreshApiStatus();
+      }
+      if (tab === "saved") renderSaved();
+    }
+
+    function quickFill(prefix) {
+      switchTab("chat");
+      const inp = document.getElementById("msgInput");
+      inp.value = prefix;
+      inp.focus();
+    }
+
+    function handleImageFile(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result;
+        const base64 = dataUrl.split(",")[1];
+        pendingImage = { mimeType: file.type || "image/jpeg", base64, dataUrl };
+        document.getElementById("attachLabel").textContent = "Attached: " + file.name;
+        document.getElementById("attachBar").style.display = "flex";
+        switchTab("chat");
+        document.getElementById("msgInput").placeholder = "Ya screen/photo baddal kay vicharaychay?";
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    }
+
+    function clearAttachment() {
+      pendingImage = null;
+      document.getElementById("attachBar").style.display = "none";
+      document.getElementById("msgInput").placeholder = "Vichara, 'note ...', 'timer 5', kiva mic dabun bola...";
+    }
+
+    async function triggerScreenShare() {
+      switchTab("live");
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+        alert("Ya mobile WebView madhe direct live screen share supported nahi. 'Photo / Screenshot' button ne screenshot upload kara!");
+        return;
+      }
+      try {
+        screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+        const vid = document.getElementById("screenPreview");
+        vid.srcObject = screenStream;
+        vid.style.display = "block";
+      } catch (err) {
+        alert("Screen share suru zali nahi: " + err.message);
+      }
+    }
+
+    function captureScreenFrame() {
+      const vid = document.getElementById("screenPreview");
+      if (!screenStream || !vid.videoWidth) {
+        alert("Pahile Start Screen Share kara kinva Gallery/Screenshot nivda.");
+        return;
+      }
+      const canvas = document.getElementById("captureCanvas");
+      canvas.width = vid.videoWidth;
+      canvas.height = vid.videoHeight;
+      canvas.getContext("2d").drawImage(vid, 0, 0);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+      pendingImage = { mimeType: "image/jpeg", base64: dataUrl.split(",")[1], dataUrl };
+      document.getElementById("attachLabel").textContent = "Screen frame captured!";
+      document.getElementById("attachBar").style.display = "flex";
+      switchTab("chat");
+    }
+
+    function stopScreenShare() {
+      if (screenStream) {
+        screenStream.getTracks().forEach(t => t.stop());
+        screenStream = null;
+      }
+      const vid = document.getElementById("screenPreview");
+      vid.srcObject = null;
+      vid.style.display = "none";
+    }
+
+    function renderAllChat() {
+      const chat = document.getElementById("view-chat");
+      chat.innerHTML = "";
+      chatMessages.forEach(m => renderBubbleDOM(m));
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function renderBubbleDOM(msg) {
+      const chat = document.getElementById("view-chat");
+      const wrap = document.createElement("div");
+      wrap.className = "bubble" + (msg.role === "user" ? " user" : "");
+
+      const body = document.createElement("div");
+      body.textContent = msg.text;
+      wrap.appendChild(body);
+
+      if (msg.imageUrl) {
+        const img = document.createElement("img");
+        img.src = msg.imageUrl;
+        img.className = "preview-thumb";
+        wrap.appendChild(img);
+      }
+
+      if (msg.role === "ai") {
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.innerHTML = `<span>Gemini AI • ${msg.time || ""}</span>`;
+
+        const bolBtn = document.createElement("button");
+        bolBtn.className = "mini-btn";
+        bolBtn.textContent = "Bol";
+        bolBtn.onclick = () => speakText(body.textContent);
+
+        const saveBtn = document.createElement("button");
+        saveBtn.className = "mini-btn";
+        saveBtn.textContent = "Save";
+        saveBtn.onclick = () => {
+          savedItems.unshift({ type: "Reply", text: body.textContent, time: new Date().toLocaleString() });
+          saveSavedState();
+          saveBtn.textContent = "Saved";
+        };
+
+        meta.appendChild(bolBtn);
+        meta.appendChild(saveBtn);
+        wrap.appendChild(meta);
+      }
+
+      chat.appendChild(wrap);
+      chat.scrollTop = chat.scrollHeight;
+      return body;
+    }
+
+    function renderSaved() {
+      const box = document.getElementById("savedList");
+      if (!savedItems.length) {
+        box.textContent = "Ajun kahi save kelele nahiye.";
+        return;
+      }
+      box.innerHTML = savedItems.map((it, idx) => `
+        <div style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.08);display:flex;justify-content:space-between;gap:8px;">
+          <div><strong style="color:var(--gold);">[${it.type}]</strong> ${it.text}</div>
+          <button class="mini-btn" onclick="deleteSaved(${idx})">X</button>
+        </div>
+      `).join("");
+    }
+
+    function deleteSaved(idx) {
+      savedItems.splice(idx, 1);
+      saveSavedState();
+      renderSaved();
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify({ chatMessages, savedItems }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "nexus-backup.json";
+      a.click();
+    }
+
+    function clearChatOnly() {
+      chatMessages = [DEFAULT_WELCOME];
+      saveChatState();
+      renderAllChat();
+    }
+
+    function wipeAllData() {
+      if (!confirm("Sagla local data (PIN, API key, chat, notes) delete karaycha ka?")) return;
+      Object.values(STORAGE).forEach(k => localStorage.removeItem(k));
+      location.reload();
+    }
+
+    function handleLocalCommand(rawText) {
+      const lower = rawText.toLowerCase().trim();
+      if (lower.startsWith("note ")) {
+        const noteText = rawText.slice(5).trim();
+        if (!noteText) return "Note lihinyasathi 'note udya abhyas karaycha' ase liha.";
+        savedItems.unshift({ type: "Note", text: noteText, time: new Date().toLocaleString() });
+        saveSavedState();
+        return "Note saved: \"" + noteText + "\" (Saved tab madhe disel).";
+      }
+      if (lower.startsWith("timer ")) {
+        const mins = parseFloat(lower.replace("timer", "").trim());
+        if (isNaN(mins) || mins <= 0) return "Yogya minutes taka, udaharan: timer 5";
+        setTimeout(() => {
+          alert("Nexus Timer Sampala (" + mins + " min)!");
+          speakText("Tumcha " + mins + " mintancha timer sampala aahe.");
+        }, mins * 60 * 1000);
+        return mins + " mintancha timer suru kela aahe!";
+      }
+      if (lower.startsWith("search ")) {
+        const q = rawText.slice(7).trim();
+        if (!q) return "Search sathi topic liha, udaharan: search Maharashtra GK";
+        window.open("https://www.google.com/search?q=" + encodeURIComponent(q), "_blank");
+        return "Google var \"" + q + "\" search open kele aahe.";
+      }
+      return null;
+    }
+
+    async function callGemini(promptText, imageObj) {
+      const key = getApiKey();
+      if (!key) {
+        return "Settings tab madhe tumchi Gemini API key save kara, mhanje me live uttar deu shakel.";
+      }
+
+      const curLang = langs[langIdx];
+      let prof = {};
+      try { prof = JSON.parse(localStorage.getItem(STORAGE.PROFILE) || "{}"); } catch (_) {}
+
+      const sysText = [
+        curLang === "HI" ? "Reply in natural Hindi." : curLang === "EN" ? "Reply in clear English." : "Reply in clear, helpful Marathi.",
+        prof.name ? "User's name is " + prof.name + "." : "",
+        prof.persona ? "Style preference: " + prof.persona : ""
+      ].filter(Boolean).join(" ");
+
+      const recentContents = chatMessages
+        .slice(-10)
+        .filter(m => m.text && !m.text.startsWith("API error:"))
+        .map(m => ({
+          role: m.role === "user" ? "user" : "model",
+          parts: [{ text: m.text }]
+        }));
+
+      const userParts = [{ text: promptText || "Ya screen/image madhe kay disat aahe te samjavun sanga." }];
+      if (imageObj && imageObj.base64) {
+        userParts.push({
+          inlineData: { mimeType: imageObj.mimeType, data: imageObj.base64 }
+        });
+      }
+      recentContents.push({ role: "user", parts: userParts });
+
+      const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(key);
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: sysText }] },
+          contents: recentContents
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.error?.message || ("HTTP " + res.status));
+      }
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text || "Uttar milale nahi.";
+    }
+
+    async function processUserTurn(text, imageObj, autoSpeak) {
+      const nowTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const userEntry = {
+        role: "user",
+        text: text || "[Screenshot / Image]",
+        imageUrl: imageObj ? imageObj.dataUrl : null,
+        time: nowTime
+      };
+      chatMessages.push(userEntry);
+      renderBubbleDOM(userEntry);
+      saveChatState();
+
+      const cmdReply = !imageObj ? handleLocalCommand(text) : null;
+      if (cmdReply) {
+        const aiCmd = { role: "ai", text: cmdReply, time: nowTime };
+        chatMessages.push(aiCmd);
+        renderBubbleDOM(aiCmd);
+        saveChatState();
+        if (autoSpeak) speakText(cmdReply, true);
+        return;
+      }
+
+      const placeholder = { role: "ai", text: "Vichar karat aahe...", time: nowTime };
+      const bodyEl = renderBubbleDOM(placeholder);
+
+      try {
+        const reply = await callGemini(text, imageObj);
+        bodyEl.textContent = reply;
+        chatMessages.push({ role: "ai", text: reply, time: nowTime });
+        saveChatState();
+        if (autoSpeak) speakText(reply, true);
+      } catch (err) {
+        const errText = "API error: " + err.message;
+        bodyEl.textContent = errText;
+        chatMessages.push({ role: "ai", text: errText, time: nowTime });
+        saveChatState();
+      }
+    }
+
+    async function handleSend(e) {
+      e.preventDefault();
+      const input = document.getElementById("msgInput");
+      const text = input.value.trim();
+      const img = pendingImage;
+      if (!text && !img) return;
+
+      input.value = "";
+      clearAttachment();
+      await processUserTurn(text, img, false);
+    }
+
+    function speakText(text, continueLiveLoop = false) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const cur = langs[langIdx];
+      u.lang = cur === "HI" ? "hi-IN" : cur === "EN" ? "en-US" : "mr-IN";
+      u.onend = () => {
+        if (continueLiveLoop && liveTalkActive) {
+          listenForLiveTalk();
+        }
+      };
+      window.speechSynthesis.speak(u);
+    }
+
+    function startSingleVoice() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        alert("Ya browser/WebView madhe speech recognition support nahiye.");
+        return;
+      }
+      const rec = new SR();
+      const cur = langs[langIdx];
+      rec.lang = cur === "HI" ? "hi-IN" : cur === "EN" ? "en-US" : "mr-IN";
+      rec.onresult = (ev) => {
+        document.getElementById("msgInput").value = ev.results[0][0].transcript;
+      };
+      rec.start();
+    }
+
+    function toggleLiveTalk() {
+      liveTalkActive = !liveTalkActive;
+      const orb = document.getElementById("liveOrb");
+      const status = document.getElementById("liveStatusText");
+      if (liveTalkActive) {
+        orb.classList.add("live");
+        orb.textContent = "LIVE";
+        status.textContent = "Aikat aahe... bola!";
+        listenForLiveTalk();
+      } else {
+        orb.classList.remove("live");
+        orb.textContent = "READY";
+        status.textContent = "Live Talk band aahe.";
+        if (activeRecognition) activeRecognition.stop();
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      }
+    }
+
+    function listenForLiveTalk() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        liveTalkActive = false;
+        alert("Ya WebView madhe mic speech support nahiye.");
+        return;
+      }
+      activeRecognition = new SR();
+      const cur = langs[langIdx];
+      activeRecognition.lang = cur === "HI" ? "hi-IN" : cur === "EN" ? "en-US" : "mr-IN";
+      activeRecognition.onresult = async (ev) => {
+        const spoken = ev.results[0][0].transcript;
+        document.getElementById("liveStatusText").textContent = "Tumhi mhanala: " + spoken;
+        await processUserTurn(spoken, null, true);
+      };
+      activeRecognition.onerror = () => {
+        if (liveTalkActive) {
+          document.getElementById("liveStatusText").textContent = "Punha aikanyacha prayatna karat aahe...";
+          setTimeout(() => { if (liveTalkActive) listenForLiveTalk(); }, 900);
+        }
+      };
+      activeRecognition.start();
+    }
+
+    loadPersistentState();
+  </script>
+</body>
+</html>
