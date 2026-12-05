@@ -1046,7 +1046,7 @@
         if (!note) return "Note lihinyasathi 'note udya abhyas' ase liha.";
         savedList.unshift({ type: "Note", text: note, time: new Date().toLocaleString() });
         localStorage.setItem(DB.SAVED, JSON.stringify(savedList));
-        return "Note save zali: "" + note + """;
+        return 'Note save zali: "' + note + '"';
       }
       if (low.startsWith("timer ")) {
         const mins = parseFloat(low.replace("timer", "").trim());
@@ -1061,7 +1061,7 @@
         const q = text.slice(7).trim();
         if (!q) return "Search topic liha, udaharan: search Maharashtra GK";
         window.open("https://www.google.com/search?q=" + encodeURIComponent(q), "_blank");
-        return "Google var "" + q + "" search open kele aahe.";
+        return 'Google var "' + q + '" search open kele aahe.';
       }
       return null;
     }
